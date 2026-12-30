@@ -1,0 +1,124 @@
+{
+  "document_type": "receipt",
+  "language": "fr",
+  "seller": {
+    "printed": "Café Le Parisien"
+  },
+  "document_date": {
+    "printed": "28/12/2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "4892"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Espresso"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": null
+      },
+      "line_total": {
+        "printed": "7,00"
+      }
+    },
+    {
+      "description": {
+        "printed": "Croissant"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": null
+      },
+      "line_total": {
+        "printed": "8,50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Quiche Lorraine"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": null
+      },
+      "line_total": {
+        "printed": "14,50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Plat du Jour"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": null
+      },
+      "line_total": {
+        "printed": "48,00"
+      }
+    },
+    {
+      "description": {
+        "printed": "Tarte"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": null
+      },
+      "line_total": {
+        "printed": "12,00"
+      }
+    },
+    {
+      "description": {
+        "printed": "Service"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": null
+      },
+      "line_total": {
+        "printed": "10,00"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "10%"
+      },
+      "taxable_amount": {
+        "printed": "100,00"
+      },
+      "vat_amount": {
+        "printed": "14,20"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "100,00"
+  },
+  "total_vat": {
+    "printed": "14,20"
+  },
+  "total": {
+    "printed": "128,50"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Buurtwinkel"
+  },
+  "document_date": {
+    "printed": "29/12/2026 14:32"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "000317"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Halfvolle melk 1L"
+      },
+      "quantity": {
+        "printed": "2 x"
+      },
+      "unit_price": {
+        "printed": "1,29"
+      },
+      "line_total": {
+        "printed": "2,58"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananen"
+      },
+      "quantity": {
+        "printed": "0,482 kg"
+      },
+      "unit_price": {
+        "printed": "2,49"
+      },
+      "line_total": {
+        "printed": "1,20"
+      }
+    },
+    {
+      "description": {
+        "printed": "Volkorenbrood"
+      },
+      "quantity": {
+        "printed": "1 x"
+      },
+      "unit_price": {
+        "printed": "2,75"
+      },
+      "line_total": {
+        "printed": "2,75"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Korting melk"
+      },
+      "amount": {
+        "printed": "-0,50"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "5,69"
+      },
+      "vat_amount": {
+        "printed": "0,34"
+      }
+    }
+  ],
+  "total_vat": {
+    "printed": "0,34"
+  },
+  "total": {
+    "printed": "6,03"
+  }
+}

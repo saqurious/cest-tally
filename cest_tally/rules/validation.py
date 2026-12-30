@@ -37,15 +37,19 @@ def check_line_totals(doc: Document) -> CheckResult:
     return _result("V-1", ran, fields, reasons)
 
 
+def calculated_total(doc: Document) -> Decimal | None:
+    """Lines plus adjustments, or None when an amount is missing."""
+    amounts = [item.line_total.value for item in doc.line_items]
+    amounts += [a.amount.value for a in doc.adjustments]
+    return None if not doc.line_items or None in amounts else sum(amounts)
+
+
 def check_total(doc: Document) -> CheckResult:
-    lines = [item.line_total.value for item in doc.line_items]
-    adjustments = [a.amount.value for a in doc.adjustments]
-    total = doc.total.value
-    if not lines or None in (*lines, *adjustments, total):
+    calculated, total = calculated_total(doc), doc.total.value
+    if None in (calculated, total):
         return _result("V-2", False, [], [])
-    calculated = sum(lines + adjustments)
-    fields = [f"line_items[{i}].line_total" for i in range(len(lines))]
-    fields += [f"adjustments[{i}].amount" for i in range(len(adjustments))] + ["total"]
+    fields = [f"line_items[{i}].line_total" for i in range(len(doc.line_items))]
+    fields += [f"adjustments[{i}].amount" for i in range(len(doc.adjustments))] + ["total"]
     reasons = []
     if _differs(calculated, total):
         reasons.append(f"Lines and adjustments add up to {calculated}, not {total}")

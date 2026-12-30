@@ -1,4 +1,6 @@
 """Per-page PDF reading: text layer if present, otherwise render for OCR."""
+import pypdfium2
+from PIL import Image
 
 
 def page_text(pdf_path: str, page_index: int) -> str:
@@ -6,9 +8,10 @@ def page_text(pdf_path: str, page_index: int) -> str:
     raise NotImplementedError
 
 
-def render_page(pdf_path: str, page_index: int, dpi: int = 300):
-    """Render one page to a PIL image (pypdfium2) for OCR."""
-    raise NotImplementedError
+def render_pages(pdf: bytes, dpi: int = 300) -> list[Image.Image]:
+    """Render every page to an image, for OCR and the preview."""
+    with pypdfium2.PdfDocument(pdf) as document:
+        return [page.render(scale=dpi / 72).to_pil() for page in document]
 
 
 def needs_ocr(text: str, min_chars: int) -> bool:

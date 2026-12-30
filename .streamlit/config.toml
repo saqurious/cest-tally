@@ -3,3 +3,9 @@ gatherUsageStats = false
 
 [server]
 headless = true
+[theme]
+primaryColor = "#1B4332"            # Deep Forest Green
+backgroundColor = "#FAF9F6"         # Warm Ivory
+secondaryBackgroundColor = "#F3F1EC"# Warm Taupe
+textColor = "#1F2937"               # Dark Charcoal
+font = "sans serif"
