@@ -2,7 +2,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    UV_NO_CACHE=1 \
+    PATH="/app/.venv/bin:$PATH"
 
 # Runtime libraries for OCR and image handling
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -10,10 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         tesseract-ocr tesseract-ocr-nld tesseract-ocr-fra tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
+
 WORKDIR /app
-COPY pyproject.toml README.md ./
+COPY pyproject.toml uv.lock README.md ./
 COPY cest_tally ./cest_tally
-RUN pip install ".[ocr]"
+RUN uv sync --locked --no-dev --extra ocr
 
 # TODO: pre-download the PaddleOCR Latin model here so nothing downloads on first use.
 

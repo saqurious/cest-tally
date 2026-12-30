@@ -1,18 +1,70 @@
 from datetime import date
 from decimal import Decimal
 
-from cest_tally.rules.normalise import parse_amount, parse_date
+import pytest
+
+from cest_tally.models.schema import Amount, Document, LineItem, Source
+from cest_tally.rules.normalise import (
+    normalise,
+    parse_amount,
+    parse_date,
+    parse_quantity,
+    parse_rate,
+)
 
 
-def test_amounts():
-    assert parse_amount("1.234,56") == Decimal("1234.56")
-    assert parse_amount("0,482") == Decimal("0.482")
-    assert parse_amount("12.50") == Decimal("12.50")
-    assert parse_amount("â‚¬ 7,99") == Decimal("7.99")
-    assert parse_amount("abc") is None
+@pytest.mark.parametrize("printed, expected", [
+    ("1.234,56", "1234.56"),
+    ("1,234.56", "1234.56"),
+    ("1.234", "1234"),
+    ("1.234.567", "1234567"),
+    ("12.50", "12.50"),
+    ("€ 7,99", "7.99"),
+    ("7,99 EUR", "7.99"),
+    ("-0,50", "-0.50"),
+    ("1,50-", "-1.50"),
+])
+def test_amounts(printed, expected):
+    assert parse_amount(printed) == Decimal(expected)
 
 
-def test_dates_are_day_month_year():
-    assert parse_date("03/04/2026") == date(2026, 4, 3)
-    assert parse_date("28.12.26") == date(2026, 12, 28)
-    assert parse_date("28/28/2026") is None
+@pytest.mark.parametrize("printed", ["abc", "1,Z9", "", "1,23,45"])
+def test_unreadable_amounts(printed):
+    assert parse_amount(printed) is None
+
+
+def test_quantities_and_rates():
+    assert parse_quantity("0,482 kg") == (Decimal("0.482"), "kg")
+    assert parse_quantity("2 x") == (Decimal(2), None)
+    assert parse_quantity("veel") == (None, None)
+    assert parse_rate("21%") == 21
+    assert parse_rate("6,00 %") == 6
+
+
+@pytest.mark.parametrize("printed, expected", [
+    ("03/04/2026", date(2026, 4, 3)),
+    ("28.12.26", date(2026, 12, 28)),
+    ("28-12-2026 14:32", date(2026, 12, 28)),
+    ("5 mrt 2026", date(2026, 3, 5)),
+    ("1 août 2026", date(2026, 8, 1)),
+    ("14 juillet 2026", date(2026, 7, 14)),
+    ("9 June 2026", date(2026, 6, 9)),
+    ("28/28/2026", None),
+    ("gisteren", None),
+])
+def test_dates(printed, expected):
+    assert parse_date(printed) == expected
+
+
+def test_normalise_flags_unreadable_and_keeps_user_values():
+    doc = Document(
+        total=Amount(printed="1,Z9"),
+        subtotal=Amount(printed="1,Z9", value=Decimal("1.29"), source=Source.USER),
+        line_items=[LineItem(quantity=Amount(printed="0,482 kg"))],
+    )
+    result = normalise(doc)
+    assert result.total.value is None
+    assert result.total.printed == "1,Z9"
+    assert result.total.flag
+    assert result.subtotal.value == Decimal("1.29")
+    assert result.line_items[0].unit == "kg"

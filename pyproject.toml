@@ -25,6 +25,8 @@ ocr = [
     "paddlepaddle>=2.6",
     "pytesseract>=0.3.10",
 ]
+
+[dependency-groups]
 dev = [
     "pytest>=8",
     "ruff>=0.5",

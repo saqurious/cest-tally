@@ -1,16 +1,15 @@
-"""Result data model. Money is Decimal. Each value keeps printed text and converted value."""
-from __future__ import annotations
-
+"""Result data model. Each value keeps its printed text beside the converted value."""
 from datetime import date
 from decimal import Decimal
 from enum import Enum
+from typing import Generic, Literal, TypeVar
 
 from pydantic import BaseModel, Field
 
+T = TypeVar("T")
+
 
 class Source(str, Enum):
-    PDF_TEXT = "pdf_text"
-    OCR = "ocr"
     MODEL = "model"
     REPAIR = "repair"
     USER = "user"
@@ -18,41 +17,63 @@ class Source(str, Enum):
 
 class Location(BaseModel):
     page: int
-    bbox: tuple[float, float, float, float] | None = None  # x0, y0, x1, y1
+    row: int
 
 
-class Value(BaseModel):
-    """One extracted value."""
-    printed: str | None = None          # exactly as printed on the document
-    value: Decimal | date | str | None = None  # converted by code, not by the model
+class Value(BaseModel, Generic[T]):
+    printed: str | None = None
+    value: T | None = None  # converted by code, not by the model
     location: Location | None = None
     source: Source = Source.MODEL
-    flag: str | None = None             # e.g. "failed V-3"
+    flag: str | None = None
+
+
+Text = Value[str]
+Amount = Value[Decimal]
+Date = Value[date]
 
 
 class LineItem(BaseModel):
-    description: Value = Field(default_factory=Value)
-    quantity: Value = Field(default_factory=Value)
-    unit_price: Value = Field(default_factory=Value)
-    amount: Value = Field(default_factory=Value)
-    vat_rate: Value = Field(default_factory=Value)
+    description: Text = Field(default_factory=Text)
+    quantity: Amount = Field(default_factory=Amount)
+    unit: str | None = None  # such as "kg", filled from the printed quantity
+    unit_price: Amount = Field(default_factory=Amount)
+    line_total: Amount = Field(default_factory=Amount)
+
+
+class Adjustment(BaseModel):
+    """Discount (negative), deposit or cash rounding."""
+    description: Text = Field(default_factory=Text)
+    amount: Amount = Field(default_factory=Amount)
+
+
+class VatLine(BaseModel):
+    rate: Amount = Field(default_factory=Amount)  # percent
+    taxable_amount: Amount = Field(default_factory=Amount)
+    vat_amount: Amount = Field(default_factory=Amount)
 
 
 class CheckResult(BaseModel):
-    check_id: str          # "V-1" ... "V-9"
-    passed: bool
-    detail: str = ""
+    check_id: str
+    status: Literal["passed", "failed", "skipped"]
+    fields: list[str] = Field(default_factory=list)  # such as "line_items[0].line_total"
+    reason: str = ""
 
 
 class Document(BaseModel):
-    kind: str = "unknown"  # "receipt" | "invoice"
-    language: str | None = None
-    seller: Value = Field(default_factory=Value)
-    document_date: Value = Field(default_factory=Value)
-    currency: Value = Field(default_factory=Value)
-    total_printed: Value = Field(default_factory=Value)
-    total_calculated: Value = Field(default_factory=Value)
-    vat_total: Value = Field(default_factory=Value)
+    document_type: Literal["receipt", "other"] | None = None
+    language: Literal["nl", "fr", "en"] | None = None
+    seller: Text = Field(default_factory=Text)
+    document_date: Date = Field(default_factory=Date)
+    due_date: Date = Field(default_factory=Date)
+    currency: Text = Field(default_factory=Text)
+    document_number: Text = Field(default_factory=Text)
     line_items: list[LineItem] = Field(default_factory=list)
+    adjustments: list[Adjustment] = Field(default_factory=list)
+    vat_lines: list[VatLine] = Field(default_factory=list)
+    subtotal: Amount = Field(default_factory=Amount)  # excluding VAT
+    total_vat: Amount = Field(default_factory=Amount)
+    total: Amount = Field(default_factory=Amount)
+    iban: Text = Field(default_factory=Text)
+    payment_reference: Text = Field(default_factory=Text)
     checks: list[CheckResult] = Field(default_factory=list)
-    verified: bool = False  # only after all checks pass AND the user confirms

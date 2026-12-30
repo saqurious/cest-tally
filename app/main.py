@@ -1,7 +1,7 @@
 """Streamlit entry point. Two pages for the pilot: Verify & Audit, Accuracy report."""
 import streamlit as st
 
-st.set_page_config(page_title="C'est Tally", page_icon="ðŸ§¾", layout="wide")
+st.set_page_config(page_title="C'est Tally", page_icon="🧾", layout="wide")
 
 PAGES = ["Verify & Audit", "Accuracy report"]
 page = st.sidebar.radio("Page", PAGES)

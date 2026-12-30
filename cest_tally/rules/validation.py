@@ -1,4 +1,8 @@
-"""Validation checks V-1 to V-9. Fixed code decides pass/fail, never the model."""
+"""The seven receipt checks. Fixed code decides pass or fail, never the model.
+
+V-3 and V-7 apply only to invoices, which are not in the pilot.
+"""
+from datetime import date
 from decimal import Decimal
 
 from cest_tally.models.schema import CheckResult, Document
@@ -6,15 +10,101 @@ from cest_tally.models.schema import CheckResult, Document
 TOLERANCE = Decimal("0.05")
 
 
-def within_tolerance(a: Decimal, b: Decimal, tol: Decimal = TOLERANCE) -> bool:
-    return abs(a - b) <= tol
+def _differs(a: Decimal, b: Decimal) -> bool:
+    return abs(a - b) > TOLERANCE
+
+
+def _result(check_id: str, ran: bool, fields: list[str], reasons: list[str]) -> CheckResult:
+    if not ran:
+        return CheckResult(check_id=check_id, status="skipped")
+    if not reasons:
+        return CheckResult(check_id=check_id, status="passed")
+    return CheckResult(
+        check_id=check_id, status="failed", fields=fields, reason="; ".join(reasons)
+    )
+
+
+def check_line_totals(doc: Document) -> CheckResult:
+    ran, fields, reasons = False, [], []
+    for i, item in enumerate(doc.line_items):
+        quantity, price, total = item.quantity.value, item.unit_price.value, item.line_total.value
+        if None in (quantity, price, total):
+            continue
+        ran = True
+        if _differs(quantity * price, total):
+            fields += [f"line_items[{i}].{f}" for f in ("quantity", "unit_price", "line_total")]
+            reasons.append(f"Line {i + 1}: {quantity} × {price} is not {total}")
+    return _result("V-1", ran, fields, reasons)
+
+
+def check_total(doc: Document) -> CheckResult:
+    lines = [item.line_total.value for item in doc.line_items]
+    adjustments = [a.amount.value for a in doc.adjustments]
+    total = doc.total.value
+    if not lines or None in (*lines, *adjustments, total):
+        return _result("V-2", False, [], [])
+    calculated = sum(lines + adjustments)
+    fields = [f"line_items[{i}].line_total" for i in range(len(lines))]
+    fields += [f"adjustments[{i}].amount" for i in range(len(adjustments))] + ["total"]
+    reasons = []
+    if _differs(calculated, total):
+        reasons.append(f"Lines and adjustments add up to {calculated}, not {total}")
+    return _result("V-2", True, fields, reasons)
+
+
+def check_vat_lines(doc: Document) -> CheckResult:
+    ran, fields, reasons = False, [], []
+    for i, vat in enumerate(doc.vat_lines):
+        rate, taxable, amount = vat.rate.value, vat.taxable_amount.value, vat.vat_amount.value
+        if None in (rate, taxable, amount):
+            continue
+        ran = True
+        if _differs(taxable * rate / 100, amount):
+            fields += [f"vat_lines[{i}].{f}" for f in ("rate", "taxable_amount", "vat_amount")]
+            reasons.append(f"{rate}% of {taxable} is not {amount}")
+    return _result("V-4", ran, fields, reasons)
+
+
+def check_subtotal(doc: Document) -> CheckResult:
+    subtotal, vat, total = doc.subtotal.value, doc.total_vat.value, doc.total.value
+    if None in (subtotal, vat, total):
+        return _result("V-5", False, [], [])
+    reasons = []
+    if _differs(subtotal + vat, total):
+        reasons.append(f"{subtotal} plus VAT of {vat} is not {total}")
+    return _result("V-5", True, ["subtotal", "total_vat", "total"], reasons)
+
+
+def check_date(doc: Document) -> CheckResult:
+    field, reasons = doc.document_date, []
+    if field.value is None and field.printed:
+        reasons.append(f"{field.printed} is not a valid date")
+    elif field.value and field.value > date.today():
+        reasons.append(f"{field.value} is in the future")
+    return _result("V-6", bool(field.value or field.printed), ["document_date"], reasons)
+
+
+def check_iban(doc: Document) -> CheckResult:
+    iban = doc.iban.value
+    if not iban:
+        return _result("V-8", False, [], [])
+    valid = iban.isascii() and iban.isalnum() and 15 <= len(iban) <= 34
+    # Standard test: move four characters to the end, letters become 10-35, remainder is 1
+    if valid:
+        valid = int("".join(str(int(c, 36)) for c in iban[4:] + iban[:4])) % 97 == 1
+    return _result("V-8", True, ["iban"], [] if valid else ["The IBAN check digits are wrong"])
+
+
+def check_required(doc: Document) -> CheckResult:
+    missing = [f for f in ("seller", "document_date", "total") if getattr(doc, f).value is None]
+    return _result("V-9", True, missing, [f"Missing: {', '.join(missing)}"] if missing else [])
 
 
 def run_checks(doc: Document) -> list[CheckResult]:
-    """Run V-1 ... V-9.
-
-    Receipts: lines + adjustments == total (VAT included).
-    Invoices: lines + adjustments == subtotal.
-    """
-    # TODO: implement the nine checks from 02-cest-tally-functional-requirements.
-    return []
+    return [
+        check(doc)
+        for check in (
+            check_line_totals, check_total, check_vat_lines, check_subtotal,
+            check_date, check_iban, check_required,
+        )
+    ]

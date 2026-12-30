@@ -27,8 +27,6 @@ class LLMClient:
 
     def complete_json(self, system: str, user: str) -> str:
         """Return the raw JSON text from the model. Parsing/validation happens elsewhere."""
-        # TODO: structured output if the provider supports it; track token usage for the
-        # repair cost limit; retry once on timeout.
         resp = self._get().chat.completions.create(
             model=self.settings.llm_model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -36,3 +34,11 @@ class LLMClient:
             temperature=0,
         )
         return resp.choices[0].message.content or ""
+
+
+if __name__ == "__main__":
+    # Connection check. Sends one made-up line and no real document.
+    print(LLMClient().complete_json(
+        'Copy the values exactly as printed. Reply as JSON: {"description": "", "amount": ""}',
+        "HALFVOLLE MELK 1L    1,29",
+    ))

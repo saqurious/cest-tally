@@ -1,38 +1,103 @@
 """Code converts printed values; the model only copies them as printed."""
+import re
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
+
+from cest_tally.models.schema import Document, Source, Value
+
+# First letters of Dutch, French and English month names, accents removed
+MONTHS = {
+    "jan": 1, "feb": 2, "fev": 2, "maa": 3, "mrt": 3, "mar": 3, "apr": 4, "avr": 4,
+    "mei": 5, "mai": 5, "may": 5, "juin": 6, "jun": 6, "juil": 7, "jul": 7,
+    "aug": 8, "aou": 8, "sep": 9, "okt": 10, "oct": 10, "nov": 11, "dec": 12,
+}
 
 
 def parse_amount(printed: str) -> Decimal | None:
-    """'1.234,56' -> Decimal('1234.56'); '0,482' -> Decimal('0.482'). None if unreadable."""
-    s = printed.strip().replace("â‚¬", "").replace(" ", "")
-    if not s:
+    """'1.234,56' -> 1234.56, '1.234' -> 1234, '€ 7,99' -> 7.99, '1,50-' -> -1.50."""
+    s = re.sub(r"€|EUR|\s", "", printed, flags=re.IGNORECASE).replace("−", "-")
+    if s.endswith("-"):
+        s = "-" + s[:-1]
+    m = re.fullmatch(r"([+-]?)(\d+|\d{1,3}(?:[.,]\d{3})+)(?:[.,](\d{1,2}))?", s)
+    if not m:
         return None
-    if "," in s and "." in s:
-        # whichever comes last is the decimal separator
-        if s.rfind(",") > s.rfind("."):
-            s = s.replace(".", "").replace(",", ".")
-        else:
-            s = s.replace(",", "")
-    elif "," in s:
-        s = s.replace(",", ".")
-    try:
-        return Decimal(s)
-    except InvalidOperation:
-        return None
+    sign, whole, decimals = m.groups()
+    return Decimal(f"{sign}{re.sub('[.,]', '', whole)}.{decimals or '0'}")
+
+
+def parse_quantity(printed: str) -> tuple[Decimal | None, str | None]:
+    """'0,482 kg' -> (0.482, 'kg'), '2 x' -> (2, None). The mark is always decimal."""
+    m = re.fullmatch(r"(-?\d+(?:[.,]\d+)?)\s*([a-z]*)", printed.strip().lower())
+    if not m:
+        return None, None
+    unit = m[2] if m[2] not in ("", "x") else None
+    return Decimal(m[1].replace(",", ".")), unit
+
+
+def parse_rate(printed: str) -> Decimal | None:
+    """'21%' -> 21, '6,00 %' -> 6.00."""
+    return parse_quantity(printed.replace("%", ""))[0]
 
 
 def parse_date(printed: str) -> date | None:
-    """Day-month-year only. '28/12/2026', '28-12-26', '28.12.2026'."""
-    import re
-
-    m = re.fullmatch(r"\s*(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})\s*", printed)
+    """Day, month, year, with an optional time after it."""
+    s = printed.strip().lower().translate(str.maketrans("éèû", "eeu"))
+    m = re.fullmatch(
+        r"(\d{1,2})[\s./-]+(\d{1,2}|[a-z]+)[\s./-]+(\d{4}|\d{2})(?:[\s,]+\d{1,2}[:h]\d{2}.*)?", s
+    )
     if not m:
         return None
-    d, mo, y = int(m[1]), int(m[2]), int(m[3])
-    if y < 100:
-        y += 2000
+    day, month, year = m.groups()
+    if month.isdigit():
+        month_number = int(month)
+    else:
+        month_number = next((n for name, n in MONTHS.items() if month.startswith(name)), 0)
     try:
-        return date(y, mo, d)
+        return date(int(year) + (2000 if len(year) == 2 else 0), month_number, int(day))
     except ValueError:
         return None
+
+
+def parse_currency(printed: str) -> str | None:
+    s = printed.strip().upper()
+    if "€" in s:
+        return "EUR"
+    return s if re.fullmatch(r"[A-Z]{3}", s) else None
+
+
+def _convert(field: Value, parse) -> None:
+    if field.source == Source.USER:
+        return
+    field.value = field.flag = None
+    if field.printed and field.printed.strip():
+        field.value = parse(field.printed)
+        if field.value is None:
+            field.flag = "Could not be read"
+
+
+def normalise(doc: Document) -> Document:
+    """Return a copy with every printed value converted. Values the user typed are kept."""
+    doc = doc.model_copy(deep=True)
+    for field in (doc.seller, doc.document_number, doc.payment_reference):
+        _convert(field, str.strip)
+    _convert(doc.iban, lambda s: re.sub(r"\s", "", s).upper())
+    _convert(doc.currency, parse_currency)
+    for field in (doc.document_date, doc.due_date):
+        _convert(field, parse_date)
+    for field in (doc.subtotal, doc.total_vat, doc.total):
+        _convert(field, parse_amount)
+    for item in doc.line_items:
+        _convert(item.description, str.strip)
+        if item.quantity.source != Source.USER:
+            item.unit = parse_quantity(item.quantity.printed or "")[1]
+        _convert(item.quantity, lambda s: parse_quantity(s)[0])
+        _convert(item.unit_price, parse_amount)
+        _convert(item.line_total, parse_amount)
+    for adjustment in doc.adjustments:
+        _convert(adjustment.description, str.strip)
+        _convert(adjustment.amount, parse_amount)
+    for vat in doc.vat_lines:
+        _convert(vat.rate, parse_rate)
+        _convert(vat.taxable_amount, parse_amount)
+        _convert(vat.vat_amount, parse_amount)
+    return doc

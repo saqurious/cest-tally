@@ -1,12 +1,13 @@
 """Intake -> Read -> Extract -> Normalise -> Validate -> (Repair -> Normalise)* -> Finalise.
 
-Node bodies are stubs: they pass state through so the graph compiles and runs.
+Intake, Read, Extract, Repair and Finalise are still stubs.
 """
 from langgraph.graph import END, StateGraph
 
 from cest_tally.models.schema import Document
 from cest_tally.models.settings import get_settings
 from cest_tally.repair.agent import repair
+from cest_tally.rules.normalise import normalise
 from cest_tally.rules.validation import run_checks
 from cest_tally.workflow.state import State
 
@@ -23,14 +24,14 @@ def extract(state: State) -> dict:
     return {"document": state.get("document") or Document()}
 
 
-def normalise(state: State) -> dict:
-    return {}
+def normalise_node(state: State) -> dict:
+    return {"document": normalise(state["document"])}
 
 
 def validate(state: State) -> dict:
     doc = state["document"]
     doc.checks = run_checks(doc)
-    return {"document": doc, "failed_checks": [c.check_id for c in doc.checks if not c.passed]}
+    return {"document": doc, "failed_checks": [c.check_id for c in doc.checks if c.status == "failed"]}
 
 
 def repair_node(state: State) -> dict:
@@ -52,7 +53,7 @@ def route_after_validate(state: State) -> str:
 def build_graph():
     g = StateGraph(State)
     for name, fn in [
-        ("intake", intake), ("read", read), ("extract", extract), ("normalise", normalise),
+        ("intake", intake), ("read", read), ("extract", extract), ("normalise", normalise_node),
         ("validate", validate), ("repair", repair_node), ("finalise", finalise),
     ]:
         g.add_node(name, fn)

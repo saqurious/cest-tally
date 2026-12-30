@@ -1,6 +1,6 @@
 # C'est Tally
 
-Receipt and invoice reader with evals. Reads Dutch, French and English documents,
+Till receipt reader with evals. Reads Dutch, French and English receipts,
 extracts header fields, line items, totals and VAT, checks the arithmetic, and
 lets a person verify the result.
 
@@ -11,7 +11,8 @@ design and design decisions (`01` to `04`).
 
 ```powershell
 Copy-Item .env.example .env        # then edit .env: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
-.\scripts\dev.ps1 setup            # creates .venv, installs dependencies
+.\scripts\dev.ps1 setup            # installs dependencies with uv
+.\scripts\dev.ps1 check            # sends one made-up receipt line to your API
 .\scripts\dev.ps1 test             # smoke tests
 .\scripts\dev.ps1 run              # Streamlit on http://localhost:8501
 .\scripts\dev.ps1 docker           # build and run in Docker
