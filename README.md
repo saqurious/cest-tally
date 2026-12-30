@@ -41,3 +41,8 @@ Copy-Item .env.example .env        # then edit .env: LLM_API_KEY, LLM_BASE_URL, 
 - Money is `Decimal`, never float. Dates are day-month-year.
 - LangSmith tracing and Streamlit usage statistics stay off.
 - No document content in logs.
+
+## Contributors
+
+- Saquib: product decisions, design and code review
+- Claude (Anthropic): code and documentation

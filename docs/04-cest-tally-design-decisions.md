@@ -1,0 +1,140 @@
+# C'est Tally: design decisions
+
+Last updated: 30 December 2026
+
+Related documents:
+- [01-cest-tally-business-requirements](01-cest-tally-business-requirements.md)
+- [02-cest-tally-functional-requirements](02-cest-tally-functional-requirements.md)
+- [03-cest-tally-technical-design](03-cest-tally-technical-design.md)
+
+**Decided** means Saquib chose or confirmed it. **Proposed** means it still needs his confirmation or depends on an open question.
+
+## Decided
+
+### Product and scope
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-01 | The product is called C'est Tally. | Name on the UI mockup and code. |
+| D-02 | The documents treat it as a real product. | Requirements stay focused on what users need. |
+| D-03 | The pilot reads till receipts only, as text-based PDFs, scans and photos. Invoices follow in a later version. | Matches the real grocery documents and saves time. The pilot skips the invoice-only checks V-3 and V-7. |
+| D-04 | It supports Dutch, French and English. | French was added after the first draft. |
+| D-05 | It extracts header fields, line items, VAT, totals and payment details. | Chosen in the first planning round. |
+| D-06 | There is no public demo. The pilot runs locally. | Avoids hosting limits, open API costs and most privacy risk. |
+| D-07 | Version 1 is an internal pilot. Customer launch is a later milestone. | Launch needs privacy and contract conditions that take longer. |
+
+### Technology
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-08 | Python. | Main language for the project. |
+| D-09 | OCR followed by a language model. | Chosen over a model-only or local-only approach. |
+| D-10 | Streamlit interface, based on the existing UI code. | A small web UI was wanted, and the layout is already written. |
+| D-11 | Packaged with Docker. | Makes set-up simple. |
+| D-12 | LangGraph runs the workflow, with an agent for repairs. | The normal path is fixed. Only repairs need a choice of action. |
+
+### Pilot features
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-13 | The repair agent is a "Must" for the pilot. | Replaces the earlier single retry with a stronger model. |
+| D-14 | The pilot has two pages. | Two finished pages are better than five with placeholders. |
+
+### Test data
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-15 | Tests use real grocery documents and synthetic ones. | Real ones add credibility. Synthetic ones add volume and known answers. |
+
+### Pilot plan and design
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-16 | The pilot is due on 3 January 2027, after four days of eight hours. | The plan has no spare time. |
+| D-17 | The two pages are Verify & Audit and Accuracy report. | The second page proves that the app works. |
+| D-18 | PaddleOCR is the first OCR engine and Tesseract is the fallback. | PaddleOCR did better on damaged invoices in small published tests. |
+| D-19 | The agent has two actions: re-read part of the image, or ask again for one field. | Keeps the agent small enough for the pilot. |
+| D-20 | The agent stops after three attempts. | Limits cost and delay. |
+| D-21 | Fixed code decides whether a result passes, never the agent. | Stops the agent approving its own work. |
+| D-22 | Repaired values must be traceable to the document. | Stops the agent inventing values to make totals match. |
+| D-23 | "Verified" appears only after all checks pass and the user confirms. | OCR confidence does not prove the data is right. |
+| D-24 | Users can correct values, which reruns the checks. | The UI code already has editable fields. |
+| D-25 | Documents and results are kept in memory only, unless exported. | Protects personal data. |
+| D-26 | Real documents are redacted and stay out of the code repository. | Protects personal data. |
+| D-27 | Real and synthetic scores are reported separately. | Synthetic documents are usually easier. |
+| D-28 | One application, one shared workflow and one Docker container. | Tests then measure exactly what users get. |
+| D-29 | The model copies amounts as printed, and code converts them. | Conversion can be tested, and errors are easier to trace. |
+| D-30 | The document's row layout is kept after OCR. | Keeps each price with the right item. |
+
+### Workflow and naming
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-31 | The workflow has seven steps: intake, read, extract, normalise, validate, repair and finalise. | Each step has one job and can be tested alone. |
+| D-32 | The model picks a repair action from the two allowed and names the field. Code carries it out. | The agent makes the choice, but cannot do anything outside its two actions. |
+| D-33 | If a repair fixes one check but breaks another, the version with the fewest failed checks is kept. | A repair cannot leave a result with more failed checks than before. |
+| D-34 | The agent does not run when the text is unreadable or the file is not a till receipt. | Repairs cannot help, so the document is flagged straight away. |
+| D-35 | User corrections rerun only normalise, validate and finalise. | The agent cannot overwrite a user's change. |
+| D-36 | Files are named `##-cest-tally-<document name>`. | Same convention as the Ask-a-Lotl documents. |
+
+### Build
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-37 | The API address, key and model name are set in `.env`. | They can be changed later without a code change. |
+| D-38 | Claude writes the code and Saquib reviews it. | Chosen on 30 December. |
+| D-39 | Repairs may cost up to three times the first extraction of a document. | Limits cost on documents that cannot be repaired. |
+| D-40 | uv manages the Python packages. | Chosen in place of pip. |
+| D-41 | The subtotal field excludes VAT. A till subtotal that includes VAT is left out. | Otherwise check V-5 would add VAT twice and flag correct receipts. |
+| D-42 | The pilot exports the full result as JSON and the line items as CSV. | CSV opens in a spreadsheet, and the UI code already exports line items this way. |
+| D-43 | The interface uses the ivory, taupe and forest green theme, the shield logo, and Source Serif 4 for the product name. | Chosen for now. The font file is stored in the repo, so it works offline and contacts no outside service. |
+
+## Proposed
+
+| ID | Proposal | Reason |
+|---|---|---|
+| P-01 | Qwen4-35B-A3B is the default model, compared with Gemini 3.1 Flash-Lite and Grok 4.3. | Lowest estimated cost, but it depends on what the API offers. |
+| P-02 | All model calls go through one connector. | The provider can change without changing the workflow. |
+| P-03 | The reading method is chosen for each page, not for each file. | One PDF can mix text pages and scans. |
+| P-04 | The agent never corrects errors that are printed on the document. | The result must match the document, so the user decides. |
+| P-05 | LangSmith tracing and Streamlit usage statistics are switched off. | Tracing would send document content to another service. |
+| P-06 | The Docker image includes the OCR engine and its language files. | Nothing needs downloading on first use. |
+| P-07 | Repair results also count correct values that the agent made wrong. | Shows the agent's harm as well as its benefit. |
+
+## Left for later versions
+
+- Supplier invoices, with checks V-3 and V-7
+- Batch upload
+- Saved ledger or archive
+- Analytics, expense categories and settings page
+- "Chat with your receipts"
+- Second OCR engine and stronger model as repair actions
+- Hosted version and user accounts
+
+## Dropped first if time runs short
+
+1. Highlight boxes on the document
+2. Switching OCR engine in the settings
+3. Automated GitHub check
+4. Line items from scans
+
+## Open
+
+| ID | Question | Why it matters |
+|---|---|---|
+| O-05 | Does the API agreement allow this use, including commercial use later? | Needed before customer launch. |
+| O-06 | Who are the first customers, and how many documents do they process each month? | Shapes the version after the pilot. |
+
+## Changed along the way
+
+| Earlier choice | Now |
+|---|---|
+| Free hosted demo on Hugging Face or Render | Local pilot, no public demo |
+| Dutch and English only | Dutch, French and English |
+| Synthetic documents only | Real and synthetic documents |
+| Receipts and invoices in the pilot | Till receipts only |
+| pip for packages | uv |
+| Pilot on 2 January | 3 January |
+| Single retry with a stronger model | Repair agent |
+| Repair agent as optional | Repair agent as a "Must" |
+| Five-page interface in the mockup | Two pages for the pilot |

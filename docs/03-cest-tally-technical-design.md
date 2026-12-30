@@ -1,0 +1,253 @@
+# C’est Tally: technical design
+
+Dec 30, 2026 · Saquib
+
+C’est Tally is one Python application in one Docker container. A LangGraph workflow processes each document, and both the Streamlit interface and the accuracy tests use that same workflow. This design implements the [functional requirements](02-cest-tally-functional-requirements.md).
+
+## Architecture
+
+```mermaid
+flowchart TD
+    UI["Streamlit interface<br/>two pages"] --> W
+    T["Accuracy test command<br/>scores and saved reports"] --> W
+    W["LangGraph workflow<br/>Intake, Read, Extract, Normalise, Validate, Repair, Finalise"]
+    W --> O["OCR connector<br/>PaddleOCR or Tesseract"]
+    W --> M["Model connector<br/>provider set in .env"]
+    W --> R["Fixed rules<br/>conversion and checks"]
+    M --> P["Model provider API<br/>outside the computer"]
+```
+
+Only the model provider sits outside the computer. The OCR engine and the model can each be replaced without changing the workflow. There is no separate backend or database, because the pilot has one user at a time and stores nothing.
+
+## Workflow
+
+Each step does one job, reads the shared record and adds its result to it. The [functional requirements](02-cest-tally-functional-requirements.md) show the same flow as a diagram.
+
+| Step | What it does | What it adds |
+| --- | --- | --- |
+| 1. Intake | Checks file type, size and page count | File details, or a rejection reason |
+| 2. Read | Gets text by page, directly or with OCR, and rebuilds the rows | Text with positions |
+| 3. Extract | Asks the model to fill the fields | Values as printed |
+| 4. Normalise | Converts amounts, dates and codes | Converted values |
+| 5. Validate | Runs the seven receipt checks (V-1 to V-9, without V-3 and V-7) | Pass, fail or skipped for each check |
+| 6. Repair | Chooses one action and applies it | New values and an attempt record |
+| 7. Finalise | Picks the best version and adds flags | Result for the screen and export |
+
+**Routing rules**
+
+- After Intake: a rejected file goes straight to Finalise.
+- After Read: a document with too little text goes to Finalise with a request for a clearer scan.
+- After Extract: a document that is not a till receipt goes to Finalise with no data.
+- After Validate: go to Finalise if no check fails, the agent is switched off or a repair limit is reached. Otherwise go to Repair.
+- After Repair: return to Normalise, so every repaired value is converted and checked again.
+
+A user correction starts a shorter route: Normalise, Validate, Finalise. The model is not called.
+
+## Data
+
+One shared record travels through the workflow. It exists only in memory and only for the document being processed.
+
+| Part of the record | Contents |
+| --- | --- |
+| Document | File name, type, page count and page images |
+| Text | Rows, words, positions and reading method for each page |
+| Extraction | Every field, in the structure below |
+| Checks | Result, fields involved and reason for each check |
+| Attempts | Failed check, action, target field and outcome of each repair |
+| Best version | The extraction with the fewest failed checks so far |
+| Usage | Model calls, tokens, cost and time |
+| Status | Processing, needs review, ready to confirm, verified or failed |
+
+### How each value is stored
+
+Every extracted value keeps its history, so an error can be traced to the step that caused it.
+
+| Part of a value | Example |
+| --- | --- |
+| Printed value | 1.234,56 |
+| Converted value | 1234.56 |
+| Location | Page 1, row 14 |
+| Source | Model, repair agent or user |
+| Flag | Blank, or the reason for doubt |
+
+### Conversion rules
+
+- Amounts are stored as exact decimals, never as floating-point numbers.
+- When an amount has both a point and a comma, the last one is the decimal mark.
+- When an amount has only one mark, two digits after it mean decimals and three digits mean thousands.
+- Weights are the exception: 0,482 kg means 0.482.
+- Dates are read as day, month, year. A date that is impossible in that order is flagged, not guessed.
+- An unreadable value keeps its printed form and is flagged.
+
+Pydantic defines and enforces the structure. The field list is in the functional requirements under Output data.
+
+## Reading documents
+
+The reading method is chosen for each page, because one PDF can mix text pages and scans.
+
+1. Try to read the page’s text directly with pdfplumber.
+2. If the page has fewer than 50 readable characters, turn it into an image with pypdfium2 at 300 dpi and use OCR.
+3. For OCR pages, correct the rotation and straighten the image first.
+4. Rebuild the printed rows from the word positions.
+
+**Rebuilding rows:** words whose vertical centres are within half a line height belong to the same row. They are sorted from left to right, and wide gaps are kept as column breaks. This keeps “MELK” and “1,29” together.
+
+**OCR engine:** PaddleOCR with its Latin-script model, which covers Dutch, French and English. Tesseract is the fallback. Both sit behind the same connector, which takes an image and returns words, positions and confidence scores.
+
+The 50-character limit and the half-line distance are starting values, to be adjusted on the test documents.
+
+## Model connection
+
+All model calls go through one connector. The API address, key and model name are set in the .env file, so changing them needs no code change if the API follows the OpenAI format, and one new connector if it does not.
+
+| Topic | Design |
+| --- | --- |
+| Input | Rebuilt rows with row numbers, plus the field structure |
+| Output | Values as printed, each with its row number |
+| If structured output is supported | The provider enforces the structure |
+| If it is not | The model is asked for JSON, which Pydantic checks |
+| Invalid reply | One new request that names the error, then a failure |
+| Randomness | Temperature 0, with extended reasoning off where possible |
+| Slow or failed calls | 60-second limit and two retries with a short wait |
+| Cost | Calculated from tokens and a price list in the settings |
+
+The instructions tell the model to copy, not calculate, and to leave missing fields blank. Document text is clearly marked as data, so text on a receipt cannot act as an instruction. Each version of the instructions has a number, which is saved with every test result.
+
+## Repair agent
+
+The agent decides what to try. Fixed code carries it out, checks the result and decides when to stop.
+
+**What the agent receives:** the failed checks, the fields involved, the related rows and its earlier attempts.
+
+**What it returns:** one action, one target field and a short reason.
+
+| Action | When it helps | What the code does |
+| --- | --- | --- |
+| Re-read part of the image | The text looks damaged, such as “1,Z9” | Crops the rows, doubles their size, runs OCR again and extracts the field from the new text |
+| Ask again for one field | The text is clear but the value is missing or wrong | Sends the related rows and asks for that field only |
+
+If a field has no known location, the code uses the matching part of the page: top for header fields, middle for line items and bottom for totals.
+
+**Rules enforced by code**
+
+1. Only the two actions above are accepted. Any other reply counts as a failed attempt.
+2. The same action on the same field is not repeated.
+3. A new value must appear in the document text or in the newly read text. Otherwise it is rejected.
+4. The version with the fewest failed checks is kept. If two are equal, the earlier one stays.
+5. The agent stops after three attempts or at the cost limit, whichever comes first.
+6. Values corrected by a user are never sent to the agent.
+
+**When the document itself is wrong:** a receipt can contain a real printing or calculation error. The agent must not correct it. If the values match the document but the sums do not, the result is flagged for the user.
+
+The cost limit is three times the cost of that document’s first extraction.
+
+## Interface
+
+The existing Streamlit code provides the layout. Its fixed sample values are replaced by one result object, which feeds every card, table, total and download on the page.
+
+### Verify & Audit
+
+| Part of the page | Behaviour |
+| --- | --- |
+| Upload | Starts the workflow and shows the current step |
+| Badge | Shows checks passed, such as “6 of 7 checks passed”, in place of OCR confidence |
+| Document preview | Shows page images for PDFs as well as photos |
+| Fields and line items | Editable. “Recheck” runs the short route |
+| Flags | Amber, with the reason beside the field |
+| Agent changes | Show the old value, the new value and the reason |
+| Totals | Show printed and calculated totals separately when they differ |
+| Confirm | Marks the result as verified only if no check fails |
+| Download | Exports the full result as JSON or the line items as CSV, with a “needs review” status if it is not verified |
+
+The current result is held in Streamlit’s session, so edits survive a page change. It is lost when the browser page is refreshed or the app stops.
+
+Text from documents is never inserted into the page as raw HTML. Two pages use Streamlit’s built-in navigation, and unfinished pages are not listed.
+
+### Accuracy report
+
+This page only displays saved test reports. It does not start test runs, which could be slow and costly.
+
+## Accuracy testing
+
+One command runs a test set through the workflow, scores it and saves a report.
+
+**Test documents:** each has a matching file with the correct answers in the output structure. It also records language, document type, quality, and whether the document is real or synthetic. Real documents and their answers stay in a folder that Git ignores.
+
+**Synthetic documents:** a generator creates the answers first, then prints them as a PDF. Copies are then rotated, blurred, faded or creased to imitate scans. A fixed starting number makes every run produce the same set.
+
+**Saved OCR results:** OCR output for test documents is stored and reused, because OCR is slow and does not change between model runs. It is recalculated when the file, engine or image settings change.
+
+| Run | Purpose |
+| --- | --- |
+| Three models, agent off | Compare models on accuracy and cost |
+| Best model, agent off and on | Measure what the repair agent adds |
+| Best model, untouched real documents | Final score, run once at the end |
+
+A report stores scores, cost, time, model, OCR engine, instruction version and date. It contains no text from real documents. The scoring rules are in the functional requirements.
+
+The repair comparison also counts correct values that the agent made wrong, not only the ones it fixed.
+
+## Code layout
+
+The interface and the tests depend on the workflow. The workflow never depends on them.
+
+| Folder | Contents |
+| --- | --- |
+| app | Streamlit pages, styling and logo |
+| cest\_tally/workflow | LangGraph steps, routing and shared record |
+| cest\_tally/reading | PDF text, OCR connectors and row rebuilding |
+| cest\_tally/models | Data structure, settings, model connector and numbered instructions |
+| cest\_tally/rules | Conversion and validation checks |
+| cest\_tally/repair | Agent choice, two actions and limits |
+| evaluation | Document generator, scoring and reports |
+| samples | Synthetic samples with saved results |
+| tests | Automated tests |
+| private | Real documents and answers, ignored by Git and Docker |
+
+## Automated tests
+
+These tests use saved model replies, so they are fast, free and need no API key.
+
+- **Conversion:** decimal commas, thousands marks, weights, dates and unreadable values.
+- **Checks:** a passing, failing and skipped case for each of the seven receipt checks.
+- **Row rebuilding:** straight, tilted and two-column examples.
+- **Repair rules:** attempt limit, cost limit, repeated actions and rejected values.
+- **Scoring:** correct, wrong, missed and invented values.
+- **Whole workflow:** one passing document, one repaired and one that stays flagged.
+
+The café receipt from the interface mockup is the flagged example, because its printed total does not match its parts.
+
+## Docker and settings
+
+One image holds the app, the OCR engine and its language files, so nothing is downloaded on first use.
+
+- The build has two stages, which keeps build tools out of the final image.
+- The app runs as a non-administrator user and has a health check.
+- It is reachable only from the user’s own computer.
+- uv installs the libraries at fixed versions, including Streamlit, because the styling depends on its page structure.
+- Real documents, keys and Git history are excluded from the image.
+
+| Setting | Where it is kept |
+| --- | --- |
+| API key, address and model name | .env file, never in code, image or Git |
+| OCR engine, agent on or off | Settings file |
+| Limits for files, attempts, cost and time | Settings file |
+| Model prices | Settings file, with the date checked |
+
+## Privacy
+
+Document content leaves the computer only when it is sent to the model provider.
+
+- LangGraph saves no progress, because no storage is connected to it.
+- LangSmith tracing stays off, because it would send document content to another service.
+- Streamlit usage statistics are switched off.
+- Logs record steps, times, costs and error types, never document text or extracted values.
+
+## Build order
+
+Each day leaves a working version, and the riskiest connections are tried early.
+
+1. **Dec 31, 2026:** test the API, define the data structure, conversion and checks, then build the document generator and the workflow for text-based PDFs.
+2. **Jan 1, 2027:** get PaddleOCR working inside Docker within two hours or switch to Tesseract. Add row rebuilding, real test documents and scoring.
+3. **Jan 2, 2027:** fix the largest errors, build the repair agent and run the model comparison.
+4. **Jan 3, 2027:** connect both pages, finish the Docker image, run the final score and write the user guide.
