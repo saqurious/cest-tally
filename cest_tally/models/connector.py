@@ -1,0 +1,38 @@
+"""The single place that talks to the model API (OpenAI-compatible endpoint).
+
+Changing provider means changing .env, not the workflow. Never log prompts or
+document content.
+"""
+from cest_tally.models.settings import Settings, get_settings
+
+
+class LLMClient:
+    def __init__(self, settings: Settings | None = None) -> None:
+        self.settings = settings or get_settings()
+        self._client = None
+
+    def _get(self):
+        if self._client is None:
+            from openai import OpenAI  # imported lazily so tests run without a key
+
+            key = self.settings.llm_api_key.get_secret_value()
+            if not (key and self.settings.llm_base_url and self.settings.llm_model):
+                raise RuntimeError("LLM_API_KEY, LLM_BASE_URL and LLM_MODEL must be set in .env")
+            self._client = OpenAI(
+                api_key=key,
+                base_url=self.settings.llm_base_url,
+                timeout=self.settings.model_timeout_s,
+            )
+        return self._client
+
+    def complete_json(self, system: str, user: str) -> str:
+        """Return the raw JSON text from the model. Parsing/validation happens elsewhere."""
+        # TODO: structured output if the provider supports it; track token usage for the
+        # repair cost limit; retry once on timeout.
+        resp = self._get().chat.completions.create(
+            model=self.settings.llm_model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            response_format={"type": "json_object"},
+            temperature=0,
+        )
+        return resp.choices[0].message.content or ""

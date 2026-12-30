@@ -1,0 +1,26 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# real documents and their outputs
+private/*
+!private/.gitkeep
+cache/
+outputs/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cest-tally"
+version = "0.1.0"
+description = "Receipt and invoice reader with evals (Dutch, French, English)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "langgraph>=0.2",
+    "openai>=1.40",
+    "streamlit>=1.37",
+    "pdfplumber>=0.11",
+    "pypdfium2>=4.30",
+    "pillow>=10",
+    "rapidfuzz>=3.9",
+]
+
+[project.optional-dependencies]
+ocr = [
+    "paddleocr>=2.8",
+    "paddlepaddle>=2.6",
+    "pytesseract>=0.3.10",
+]
+dev = [
+    "pytest>=8",
+    "ruff>=0.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["cest_tally*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.git
+.venv
+private
+cache
+outputs
+tests
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache

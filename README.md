@@ -1,0 +1,42 @@
+# C'est Tally
+
+Receipt and invoice reader with evals. Reads Dutch, French and English documents,
+extracts header fields, line items, totals and VAT, checks the arithmetic, and
+lets a person verify the result.
+
+Design documents: business requirements, functional requirements, technical
+design and design decisions (`01` to `04`).
+
+## Quick start (Windows PowerShell)
+
+```powershell
+Copy-Item .env.example .env        # then edit .env: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
+.\scripts\dev.ps1 setup            # creates .venv, installs dependencies
+.\scripts\dev.ps1 test             # smoke tests
+.\scripts\dev.ps1 run              # Streamlit on http://localhost:8501
+.\scripts\dev.ps1 docker           # build and run in Docker
+```
+
+## Layout
+
+| Folder | Purpose |
+|---|---|
+| `app/` | Streamlit interface: Verify & Audit, Accuracy report |
+| `cest_tally/workflow/` | LangGraph graph and shared state |
+| `cest_tally/reading/` | PDF text, page rendering, OCR, row rebuilding |
+| `cest_tally/models/` | Data model, settings, model connector |
+| `cest_tally/rules/` | Normalisation and validation checks V-1 to V-9 |
+| `cest_tally/repair/` | Repair agent (max 3 attempts, cost limit) |
+| `evaluation/` | Scoring and evaluation runs |
+| `samples/` | Synthetic documents and expected values (safe to commit) |
+| `private/` | Real redacted documents. Never committed, never in the image |
+| `tests/` | Unit and smoke tests |
+
+## Rules that matter
+
+- The API key lives only in `.env` or the shell. Never in code, the image or Git.
+- Real documents stay in `private/`. Redact names, contact details, loyalty numbers,
+  card details, payment references and barcodes first.
+- Money is `Decimal`, never float. Dates are day-month-year.
+- LangSmith tracing and Streamlit usage statistics stay off.
+- No document content in logs.

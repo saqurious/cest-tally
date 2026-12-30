@@ -1,0 +1,13 @@
+services:
+  cest-tally:
+    build: .
+    image: cest-tally:dev
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      LANGCHAIN_TRACING_V2: "false"
+    volumes:
+      # real documents are mounted read-only at run time, never copied into the image
+      - ./private:/app/private:ro
