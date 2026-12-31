@@ -52,7 +52,7 @@ Related documents:
 |---|---|---|
 | D-16 | The pilot is due on 3 January 2027, after four days of eight hours. | The plan has no spare time. |
 | D-17 | The two pages are Verify & Audit and Accuracy report. | The second page proves that the app works. |
-| D-18 | PaddleOCR is the first OCR engine and Tesseract is the fallback. | PaddleOCR did better on damaged invoices in small published tests. |
+| D-18 | RapidOCR reads scans and photos, using PaddleOCR's models. There is no second engine. | It is much smaller than PaddleOCR's own software and has the models built in. On four real photos, 84 of 87 products ended up in the right row with the right prices. |
 | D-19 | The agent has two actions: re-read part of the image, or ask again for one field. | Keeps the agent small enough for the pilot. |
 | D-20 | The agent stops after three attempts. | Limits cost and delay. |
 | D-21 | Fixed code decides whether a result passes, never the agent. | Stops the agent approving its own work. |
@@ -99,10 +99,10 @@ Related documents:
 | P-03 | The reading method is chosen for each page, not for each file. | One PDF can mix text pages and scans. |
 | P-04 | The agent never corrects errors that are printed on the document. | The result must match the document, so the user decides. |
 | P-05 | LangSmith tracing and Streamlit usage statistics are switched off. | Tracing would send document content to another service. |
-| P-06 | The Docker image includes the OCR engine and its language files. | Nothing needs downloading on first use. |
+| P-06 | The Docker image includes RapidOCR and its models. | Nothing needs downloading on first use. |
 | P-07 | Repair results also count correct values that the agent made wrong. | Shows the agent's harm as well as its benefit. |
 | P-08 | A page counts as a scan only if it holds a picture and has fewer than 50 characters. | A nearly empty last page of a text PDF does not need OCR. |
-| P-09 | A value that is cut off on a scan counts as correct only if it is left blank or flagged. | Filling it in would be guessing. |
+| P-09 | Scans are scored against the full correct values, even where the photo cuts a value off. | Keeps the scoring simple. The report also shows how many receipts with mistakes were not flagged. |
 | P-10 | gpt-4.1-mini is the default model for the pilot. | It answers without thinking first. Qwen3.8-27B thinks, the provider offers no setting to stop that, and it used up the daily token limit. |
 | P-11 | Check V-9 also fails when a receipt line has no line total. | In the first full test, lines without an amount were not flagged. |
 
@@ -113,15 +113,15 @@ Related documents:
 - Saved ledger or archive
 - Analytics, expense categories and settings page
 - "Chat with your receipts"
-- Second OCR engine and stronger model as repair actions
+- Second OCR engine, chosen in the settings or used as a repair action
+- Stronger model as a repair action
 - Hosted version and user accounts
 
 ## Dropped first if time runs short
 
 1. Highlight boxes on the document
-2. Switching OCR engine in the settings
-3. Automated GitHub check
-4. Line items from scans
+2. Automated GitHub check
+3. Line items from scans
 
 ## Open
 
@@ -141,6 +141,7 @@ Related documents:
 | pip for packages | uv |
 | Pilot on 2 January | 3 January |
 | Single retry with a stronger model | Repair agent |
+| PaddleOCR, with Tesseract as fallback | RapidOCR with PaddleOCR's models |
 | Qwen as the proposed default model | gpt-4.1-mini |
 | Repair agent as optional | Repair agent as a "Must" |
 | Five-page interface in the mockup | Two pages for the pilot |

@@ -1,3 +1,4 @@
+import io
 import json
 from pathlib import Path
 
@@ -7,6 +8,7 @@ from openai import OpenAIError
 from cest_tally.models.connector import Reply
 from cest_tally.models.extraction import SINGLE_FIELDS
 from cest_tally.models.schema import Document, Value
+from cest_tally.reading.pdf import render_pages
 from cest_tally.rules.normalise import normalise
 from cest_tally.workflow.graph import build_graph
 from evaluation.generate import build
@@ -57,6 +59,17 @@ def test_correct_reply_scores_full_marks(language, number):
     assert outcomes == {"correct"}
 
 
+def test_photo_goes_through_ocr_to_the_model():
+    expected, _ = build("fr", 9)
+    page = render_pages((SAMPLES / "fr-09.pdf").read_bytes(), dpi=150)[0]
+    photo = io.BytesIO()
+    page.convert("RGB").save(photo, "JPEG")
+    model = FakeModel(as_reply(expected))
+    result = run(model, "photo.jpg", photo.getvalue())
+    assert result["failed_checks"] == []
+    assert "58,44" in model.prompts[0]
+
+
 def test_model_gets_numbered_rows():
     expected, _ = build("nl", 1)
     model = FakeModel(as_reply(expected))
@@ -79,7 +92,7 @@ def test_no_result_when_the_model_fails_or_the_file_is_not_a_receipt():
     ("notes.txt", b"text", "Only PDF"),
     ("broken.pdf", b"%PDF-broken", "damaged"),
     ("large.pdf", b"0" * (10 * 1024 * 1024 + 1), "10 MB"),
-    ("photo.jpg", b"image", "scan or photo"),
+    ("photo.jpg", b"image", "damaged"),
 ])
 def test_files_that_cannot_be_read_never_reach_the_model(name, file, reason):
     assert reason in run(FakeModel(), name, file)["rejection"]

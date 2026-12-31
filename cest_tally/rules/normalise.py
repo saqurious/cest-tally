@@ -51,7 +51,7 @@ def parse_date(printed: str) -> date | None:
     """Day, month, year, with an optional weekday before it and time after it."""
     s = printed.strip().lower().translate(str.maketrans("éèû", "eeu"))
     m = re.fullmatch(
-        r"(?:[a-z]+[\s.,]+)?(\d{1,2})[\s./-]+(\d{1,2}|[a-z]+)[\s./-]+(\d{4}|\d{2})(?:[\s,]+\d{1,2}[:h]\d{2}.*)?", s
+        r"(?:[a-z]+[\s.,]+)?(\d{1,2})[\s./-]+(\d{1,2}|[a-z]+)[\s./-]+(\d{4}|\d{2})(?!\d).*", s
     )
     if not m:
         return None

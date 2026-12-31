@@ -5,10 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_NO_CACHE=1 \
     PATH="/app/.venv/bin:$PATH"
 
-# Runtime libraries for OCR and image handling
+# Runtime library for image handling
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libgl1 libglib2.0-0 \
-        tesseract-ocr tesseract-ocr-nld tesseract-ocr-fra tesseract-ocr-eng \
+        libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
@@ -16,9 +15,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY cest_tally ./cest_tally
-RUN uv sync --locked --no-dev --extra ocr
-
-# TODO: pre-download the PaddleOCR Latin model here so nothing downloads on first use.
+RUN uv sync --locked --no-dev
 
 COPY app ./app
 COPY evaluation ./evaluation

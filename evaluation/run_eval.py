@@ -31,12 +31,17 @@ SETS = {
 }
 
 
+def answers_for(path: Path) -> Path:
+    """A scan shares its answers with the PDF of the same purchase."""
+    return path.with_name(path.stem.removesuffix("-scan") + ".expected.json")
+
+
 def run_one(graph, path: Path) -> dict:
     started = time.perf_counter()
     result = graph.invoke({"file": path.read_bytes(), "file_name": path.name})
     seconds = round(time.perf_counter() - started, 1)
     expected = normalise(Document.model_validate_json(
-        path.with_suffix(".expected.json").read_text("utf-8")
+        answers_for(path).read_text("utf-8")
     ))
     actual = result.get("document") or Document()
     scores = score(expected, actual)
@@ -46,6 +51,7 @@ def run_one(graph, path: Path) -> dict:
     return {
         "name": path.stem,
         "language": expected.language,
+        "quality": "scan" if path.stem.endswith("-scan") else "pdf",
         "rejection": result.get("rejection"),
         "model_failed": result.get("model_failed", False),
         "seconds": seconds,
@@ -69,10 +75,16 @@ def print_summary(documents: list[dict]) -> dict:
     summary = {"all": accuracy(documents)}
     for language in sorted({d["language"] for d in documents}):
         summary[language] = accuracy([d for d in documents if d["language"] == language])
+    for quality in sorted({d["quality"] for d in documents}):
+        summary[quality] = accuracy([d for d in documents if d["quality"] == quality])
     print()
     print(f"{'':<6}" + "".join(f"{group:>18}" for group in summary["all"]))
     for name, groups in summary.items():
         print(f"{name:<6}" + "".join(f"{value:>18}" for value in groups.values()))
+    wrong = [d for d in documents if any(s["outcome"] != "correct" for s in d["scores"])]
+    unflagged = [d["name"] for d in wrong if not d["failed_checks"] and not d["rejection"]]
+    print(f"\n{len(wrong)} receipts with mistakes, {len(unflagged)} of them not flagged "
+          f"by the checks: {', '.join(unflagged) or '-'}")
     print("\nMistakes")
     for document in documents:
         if document["rejection"]:
@@ -97,9 +109,8 @@ def main() -> None:
         done = {d["name"]: d for d in json.loads(report.read_text("utf-8"))["documents"]}
 
     all_paths = sorted(
-        path for answers in folder.glob("*.expected.json")
-        for path in folder.glob(answers.name.replace(".expected.json", ".*"))
-        if path != answers
+        path for path in folder.glob("*")
+        if path.suffix != ".json" and answers_for(path).exists()
     )
     todo = [p for p in all_paths if p.stem not in done and (not names or p.stem in names)]
     print(f"{len(done)} receipts already done, {len(todo)} to go")

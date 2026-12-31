@@ -87,7 +87,7 @@ The results also report invented values, cost per 1,000 documents and time per d
 
 ## Constraints
 
-- **Technology:** Python, LangGraph to run the steps, a text-recognition (OCR) engine followed by a language model, a Streamlit interface and one Docker container.
+- **Technology:** Python, LangGraph to run the steps, text recognition (OCR) with RapidOCR followed by a language model, a Streamlit interface and one Docker container.
 - **Models to compare:** Qwen4-35B-A3B as the proposed default, against Gemini 3.1 Flash-Lite and Grok 4.3. The provider and model are set in a local .env file, so they can change without a code change.
 - **Privacy:** names, contact details, loyalty numbers, card details, payment references and barcodes are removed from real test documents. The pilot uses only these and synthetic documents. Customer documents will contain personal data, so customer launch needs an EU-hosted model provider, a data processing agreement and a deletion policy.
 - **Test documents:** real documents stay out of the code repository and its history.

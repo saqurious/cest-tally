@@ -57,7 +57,9 @@ def test_quantities_and_rates():
     ("1 août 2026", date(2026, 8, 1)),
     ("14 juillet 2026", date(2026, 7, 14)),
     ("9 June 2026", date(2026, 6, 9)),
+    ("30/10/2025 - 17:28", date(2025, 10, 30)),
     ("28/28/2026", None),
+    ("28/12/202", None),
     ("gisteren", None),
 ])
 def test_dates(printed, expected):

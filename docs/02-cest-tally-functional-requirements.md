@@ -34,8 +34,8 @@ Every document follows the same fixed path until a check fails. The repair agent
 | FR-1 | Accept one PDF, JPG or PNG file at a time | Must | BR-1 |
 | FR-2 | Reject unsupported, damaged, locked or oversized files with a clear message | Must | BR-1 |
 | FR-3 | Read text directly from PDFs that contain it | Must | BR-1 |
-| FR-4 | Straighten scans and photos, then read them with OCR in Dutch, French and English | Must | BR-1 |
-| FR-5 | Allow the OCR engine to be changed in the settings | Should | BR-5 |
+| FR-4 | Read scans and photos with OCR in Dutch, French and English, and correct for a tilted or bent page | Must | BR-1 |
+| FR-5 | Allow the OCR engine to be changed in the settings | Later version | BR-5 |
 
 ### Extraction
 

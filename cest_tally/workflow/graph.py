@@ -3,17 +3,20 @@
 A document that cannot be processed goes straight to Finalise with a rejection.
 Repair and Finalise are still stubs.
 """
+import io
 from pathlib import Path
 
 import pypdfium2
 from langgraph.graph import END, StateGraph
 from openai import OpenAIError
+from PIL import Image, UnidentifiedImageError
 from pydantic import ValidationError
 
 from cest_tally.models.connector import LLMClient
 from cest_tally.models.extraction import extract_document
 from cest_tally.models.settings import get_settings
-from cest_tally.reading.pdf import read_text_layer
+from cest_tally.reading.ocr import read_image
+from cest_tally.reading.pdf import read_text_layer, render_pages
 from cest_tally.reading.rows import rebuild_rows
 from cest_tally.repair.agent import repair
 from cest_tally.rules.normalise import normalise
@@ -23,7 +26,6 @@ from cest_tally.workflow.state import State
 FILE_TYPES = (".pdf", ".jpg", ".jpeg", ".png")
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 5
-SCAN_NOT_BUILT = "This is a scan or photo. Reading those isn't built yet."
 
 
 def intake(state: State) -> dict:
@@ -44,11 +46,17 @@ def intake(state: State) -> dict:
 
 def read(state: State) -> dict:
     settings = get_settings()
-    if not state["file_name"].lower().endswith(".pdf"):
-        return {"rejection": SCAN_NOT_BUILT}
-    pages = read_text_layer(state["file"], settings.ocr_min_chars)
-    if None in pages:
-        return {"rejection": SCAN_NOT_BUILT}
+    if state["file_name"].lower().endswith(".pdf"):
+        pages = read_text_layer(state["file"], settings.ocr_min_chars)
+        if None in pages:
+            images = render_pages(state["file"])
+            pages = [read_image(images[i]) if words is None else words
+                     for i, words in enumerate(pages)]
+    else:
+        try:
+            pages = [read_image(Image.open(io.BytesIO(state["file"])))]
+        except UnidentifiedImageError:
+            return {"rejection": "This image is damaged, so it can't be opened."}
     rows = [rebuild_rows(words, settings.row_group_factor) for words in pages]
     if not any(rows):
         return {"rejection": "No readable text was found. Try a clearer scan."}

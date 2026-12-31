@@ -11,7 +11,7 @@ flowchart TD
     UI["Streamlit interface<br/>two pages"] --> W
     T["Accuracy test command<br/>scores and saved reports"] --> W
     W["LangGraph workflow<br/>Intake, Read, Extract, Normalise, Validate, Repair, Finalise"]
-    W --> O["OCR connector<br/>PaddleOCR or Tesseract"]
+    W --> O["OCR connector<br/>PaddleOCR models, run by RapidOCR"]
     W --> M["Model connector<br/>provider set in .env"]
     W --> R["Fixed rules<br/>conversion and checks"]
     M --> P["Model provider API<br/>outside the computer"]
@@ -87,12 +87,12 @@ The reading method is chosen for each page, because one PDF can mix text pages a
 
 1. Try to read the page’s text directly with pdfplumber.
 2. If the page holds a picture and fewer than 50 readable characters, turn it into an image with pypdfium2 at 300 dpi and use OCR.
-3. For OCR pages, correct the rotation and straighten the image first.
+3. For OCR pages, undo the tilt and bend of the page. The slope of the longer texts shows how the page leans at each place.
 4. Rebuild the printed rows from the word positions.
 
 **Rebuilding rows:** words whose vertical centres are within half a line height belong to the same row. They are sorted from left to right, and wide gaps are kept as column breaks. This keeps “MELK” and “1,29” together.
 
-**OCR engine:** PaddleOCR with its Latin-script model, which covers Dutch, French and English. Tesseract is the fallback. Both sit behind the same connector, which takes an image and returns words, positions and confidence scores.
+**OCR engine:** PaddleOCR’s models, run by RapidOCR. The models come with the package, so nothing is downloaded, and PaddleOCR’s own large framework is not needed. The connector takes an image and returns texts with their positions.
 
 The 50-character limit and the half-line distance are starting values, to be adjusted on the test documents.
 
@@ -175,8 +175,6 @@ One command runs a test set through the workflow, scores it and saves a report.
 
 **Synthetic documents:** a generator creates the answers first, then prints them as a PDF. Copies are then rotated, blurred, faded or creased to imitate scans. A fixed starting number makes every run produce the same set.
 
-**Saved OCR results:** OCR output for test documents is stored and reused, because OCR is slow and does not change between model runs. It is recalculated when the file, engine or image settings change.
-
 | Run | Purpose |
 | --- | --- |
 | Three models, agent off | Compare models on accuracy and cost |
@@ -195,7 +193,7 @@ The interface and the tests depend on the workflow. The workflow never depends o
 | --- | --- |
 | app | Streamlit pages, styling and logo |
 | cest\_tally/workflow | LangGraph steps, routing and shared record |
-| cest\_tally/reading | PDF text, OCR connectors and row rebuilding |
+| cest\_tally/reading | PDF text, OCR, page flattening and row rebuilding |
 | cest\_tally/models | Data structure, settings, model connector and numbered instructions |
 | cest\_tally/rules | Conversion and validation checks |
 | cest\_tally/repair | Agent choice, two actions and limits |
@@ -219,7 +217,7 @@ The café receipt from the interface mockup is the flagged example, because its 
 
 ## Docker and settings
 
-One image holds the app, the OCR engine and its language files, so nothing is downloaded on first use.
+One image holds the app and RapidOCR with its built-in models, so nothing is downloaded on first use.
 
 - The build has two stages, which keeps build tools out of the final image.
 - The app runs as a non-administrator user and has a health check.
@@ -230,7 +228,7 @@ One image holds the app, the OCR engine and its language files, so nothing is do
 | Setting | Where it is kept |
 | --- | --- |
 | API key, address and model name | .env file, never in code, image or Git |
-| OCR engine, agent on or off | Settings file |
+| Agent on or off | Settings file |
 | Limits for files, attempts, cost and time | Settings file |
 | Model prices | Settings file, with the date checked |
 
@@ -248,6 +246,6 @@ Document content leaves the computer only when it is sent to the model provider.
 Each day leaves a working version, and the riskiest connections are tried early.
 
 1. **Dec 31, 2026:** test the API, define the data structure, conversion and checks, then build the document generator and the workflow for text-based PDFs.
-2. **Jan 1, 2027:** get PaddleOCR working inside Docker within two hours or switch to Tesseract. Add row rebuilding, real test documents and scoring.
+2. **Jan 1, 2027:** add OCR and row rebuilding for scans, real test documents and scoring.
 3. **Jan 2, 2027:** fix the largest errors, build the repair agent and run the model comparison.
 4. **Jan 3, 2027:** connect both pages, finish the Docker image, run the final score and write the user guide.
