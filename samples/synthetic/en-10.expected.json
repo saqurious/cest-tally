@@ -1,0 +1,159 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "Greenfield Grocers"
+  },
+  "document_date": {
+    "printed": "Friday 20/03/2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "028467"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Natural yoghurt 500g"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "1.65"
+      },
+      "line_total": {
+        "printed": "4.95"
+      }
+    },
+    {
+      "description": {
+        "printed": "Chopped tomatoes 400g"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "0.85"
+      },
+      "line_total": {
+        "printed": "1.70"
+      }
+    },
+    {
+      "description": {
+        "printed": "Semi-skimmed milk 1L"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "1.25"
+      },
+      "line_total": {
+        "printed": "3.75"
+      }
+    },
+    {
+      "description": {
+        "printed": "Mature cheddar 350g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "4.85"
+      },
+      "line_total": {
+        "printed": "4.85"
+      }
+    },
+    {
+      "description": {
+        "printed": "Washing-up liquid"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1.899"
+      },
+      "line_total": {
+        "printed": "3.80"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3.651"
+      },
+      "line_total": {
+        "printed": "7.30"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananas loose"
+      },
+      "quantity": {
+        "printed": "0.246 kg"
+      },
+      "unit_price": {
+        "printed": "1.75"
+      },
+      "line_total": {
+        "printed": "0.43"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Discount Natural yoghurt 500g"
+      },
+      "amount": {
+        "printed": "-1.25"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "14.43"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "9.02"
+      },
+      "vat_amount": {
+        "printed": "2.08"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "23.45"
+  },
+  "total_vat": {
+    "printed": "2.08"
+  },
+  "total": {
+    "printed": "25.53"
+  }
+}

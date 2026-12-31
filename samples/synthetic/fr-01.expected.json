@@ -1,0 +1,121 @@
+{
+  "document_type": "receipt",
+  "language": "fr",
+  "seller": {
+    "printed": "Au Panier Vert"
+  },
+  "document_date": {
+    "printed": "03-02-26"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "021173"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Haricots verts 400g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "1,35"
+      },
+      "line_total": {
+        "printed": "8,10"
+      }
+    },
+    {
+      "description": {
+        "printed": "Pain complet"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "2,60"
+      },
+      "line_total": {
+        "printed": "5,20"
+      }
+    },
+    {
+      "description": {
+        "printed": "Lait demi-écrémé 1L"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1,29"
+      },
+      "line_total": {
+        "printed": "2,58"
+      }
+    },
+    {
+      "description": {
+        "printed": "Huile d'olive 50cl"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "7,90"
+      },
+      "line_total": {
+        "printed": "15,80"
+      }
+    },
+    {
+      "description": {
+        "printed": "Liquide vaisselle"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "2,05"
+      },
+      "line_total": {
+        "printed": "12,30"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "5,5%"
+      },
+      "taxable_amount": {
+        "printed": "30,03"
+      },
+      "vat_amount": {
+        "printed": "1,65"
+      }
+    },
+    {
+      "rate": {
+        "printed": "20%"
+      },
+      "taxable_amount": {
+        "printed": "10,25"
+      },
+      "vat_amount": {
+        "printed": "2,05"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "40,28"
+  },
+  "total_vat": {
+    "printed": "3,70"
+  },
+  "total": {
+    "printed": "43,98"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Buurtmarkt Linde"
+  },
+  "document_date": {
+    "printed": "19 jul 2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "044483"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Koffie gemalen 250g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "4,65"
+      },
+      "line_total": {
+        "printed": "27,90"
+      }
+    },
+    {
+      "description": {
+        "printed": "Eieren 12 st"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "3,89"
+      },
+      "line_total": {
+        "printed": "3,89"
+      }
+    },
+    {
+      "description": {
+        "printed": "Tomatenblokjes 400g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "0,79"
+      },
+      "line_total": {
+        "printed": "4,74"
+      }
+    },
+    {
+      "description": {
+        "printed": "Afwasmiddel 500ml"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1,99"
+      },
+      "line_total": {
+        "printed": "3,98"
+      }
+    }
+  ],
+  "total": {
+    "printed": "40,51"
+  },
+  "iban": {
+    "printed": "BE68 5390 0754 7034"
+  }
+}

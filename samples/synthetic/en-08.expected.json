@@ -1,0 +1,75 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "Greenfield Grocers"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Penne pasta 500g"
+      },
+      "line_total": {
+        "printed": "1.15"
+      }
+    },
+    {
+      "description": {
+        "printed": "Ground coffee 227g"
+      },
+      "line_total": {
+        "printed": "4.49"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3.65"
+      },
+      "line_total": {
+        "printed": "7.30"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "5.64"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "5.93"
+      },
+      "vat_amount": {
+        "printed": "1.37"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "11.57"
+  },
+  "total_vat": {
+    "printed": "1.37"
+  },
+  "total": {
+    "printed": "12.94"
+  }
+}

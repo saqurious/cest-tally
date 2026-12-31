@@ -1,0 +1,89 @@
+{
+  "document_type": "receipt",
+  "language": "fr",
+  "seller": {
+    "printed": "Épicerie du Moulin"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Yaourt nature x4"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1,75"
+      },
+      "line_total": {
+        "printed": "3,50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Haricots verts 400g"
+      },
+      "line_total": {
+        "printed": "1,35"
+      }
+    },
+    {
+      "description": {
+        "printed": "Liquide vaisselle"
+      },
+      "line_total": {
+        "printed": "2,05"
+      }
+    },
+    {
+      "description": {
+        "printed": "Essuie-tout x4"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3,59"
+      },
+      "line_total": {
+        "printed": "7,18"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "4,58"
+      },
+      "vat_amount": {
+        "printed": "0,27"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "7,63"
+      },
+      "vat_amount": {
+        "printed": "1,60"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "12,21"
+  },
+  "total_vat": {
+    "printed": "1,87"
+  },
+  "total": {
+    "printed": "14,08"
+  }
+}

@@ -126,7 +126,7 @@ These checks are fixed calculations, not model judgements. The pilot runs the se
 | V-6 | The document date is valid and not in the future | Both |
 | V-7 | The due date is not before the document date | Invoices |
 | V-8 | The IBAN passes its standard check-digit test | Both |
-| V-9 | Seller, document date and total to pay are filled | Both |
+| V-9 | Seller, document date, total to pay and every line total are filled | Both |
 
 Passing every check does not prove a result is right. For example, a misread seller name breaks no calculation.
 

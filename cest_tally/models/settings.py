@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("")
     llm_base_url: str = ""
     llm_model: str = ""
+    llm_extra_body: dict = {}        # provider options, such as switching thinking off
+    llm_max_tokens: int = 8192       # includes thinking, if the model does that
 
     model_timeout_s: int = 60
     ocr_min_chars: int = 50          # below this, a PDF page is treated as a scan

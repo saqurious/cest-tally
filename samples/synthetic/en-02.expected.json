@@ -1,0 +1,129 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "Greenfield Grocers"
+  },
+  "document_date": {
+    "printed": "09/02/2026 08:44"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "052211"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "MATU.CHEDDAR 350G"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "4.85"
+      },
+      "line_total": {
+        "printed": "14.55"
+      }
+    },
+    {
+      "description": {
+        "printed": "PENN.PASTA 500G"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "1.15"
+      },
+      "line_total": {
+        "printed": "3.45"
+      }
+    },
+    {
+      "description": {
+        "printed": "OLIV.OIL 500ML"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "7.75"
+      },
+      "line_total": {
+        "printed": "15.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "BANA.LOOSE"
+      },
+      "quantity": {
+        "printed": "0.916 kg"
+      },
+      "unit_price": {
+        "printed": "1.75"
+      },
+      "line_total": {
+        "printed": "1.60"
+      }
+    },
+    {
+      "description": {
+        "printed": "CARR.LOOSE"
+      },
+      "quantity": {
+        "printed": "1.443 kg"
+      },
+      "unit_price": {
+        "printed": "1.29"
+      },
+      "line_total": {
+        "printed": "1.86"
+      }
+    },
+    {
+      "description": {
+        "printed": "KITC.ROLL 4PK"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3.65"
+      },
+      "line_total": {
+        "printed": "7.30"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "36.96"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "5.93"
+      },
+      "vat_amount": {
+        "printed": "1.37"
+      }
+    }
+  ],
+  "total": {
+    "printed": "44.26"
+  }
+}

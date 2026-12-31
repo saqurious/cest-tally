@@ -1,0 +1,87 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Buurtmarkt Linde"
+  },
+  "document_date": {
+    "printed": "31-07-26"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "075137"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Jonge kaas 400g"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "5,49"
+      },
+      "line_total": {
+        "printed": "10,98"
+      }
+    },
+    {
+      "description": {
+        "printed": "Spaghetti 500g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "1,19"
+      },
+      "line_total": {
+        "printed": "7,14"
+      }
+    },
+    {
+      "description": {
+        "printed": "Afwasmiddel 500ml"
+      },
+      "line_total": {
+        "printed": "1,99"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "9%"
+      },
+      "taxable_amount": {
+        "printed": "16,62"
+      },
+      "vat_amount": {
+        "printed": "1,50"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "1,64"
+      },
+      "vat_amount": {
+        "printed": "0,35"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "18,26"
+  },
+  "total_vat": {
+    "printed": "1,85"
+  },
+  "total": {
+    "printed": "20,11"
+  }
+}

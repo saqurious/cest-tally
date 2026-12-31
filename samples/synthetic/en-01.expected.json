@@ -1,0 +1,115 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "The Corner Pantry"
+  },
+  "document_date": {
+    "printed": "13-03-26"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "023127"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Semi-skimmed milk 1L"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "1.25"
+      },
+      "line_total": {
+        "printed": "7.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Peanut butter 340g"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "2.95"
+      },
+      "line_total": {
+        "printed": "5.90"
+      }
+    },
+    {
+      "description": {
+        "printed": "Olive oil 500ml"
+      },
+      "line_total": {
+        "printed": "7.75"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3.65"
+      },
+      "line_total": {
+        "printed": "7.30"
+      }
+    },
+    {
+      "description": {
+        "printed": "Toothpaste 75ml"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "2.55"
+      },
+      "line_total": {
+        "printed": "5.10"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "21.15"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "10.08"
+      },
+      "vat_amount": {
+        "printed": "2.32"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "31.23"
+  },
+  "total_vat": {
+    "printed": "2.32"
+  },
+  "total": {
+    "printed": "33.55"
+  }
+}

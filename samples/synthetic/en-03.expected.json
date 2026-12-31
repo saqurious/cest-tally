@@ -1,0 +1,138 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "The Corner Pantry"
+  },
+  "document_date": {
+    "printed": "01/08/2026 11:21"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "082975"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Penne pasta 500g"
+      },
+      "line_total": {
+        "printed": "1.15"
+      }
+    },
+    {
+      "description": {
+        "printed": "Natural yoghurt 500g"
+      },
+      "line_total": {
+        "printed": "1.65"
+      }
+    },
+    {
+      "description": {
+        "printed": "Chopped tomatoes 400g"
+      },
+      "line_total": {
+        "printed": "0.85"
+      }
+    },
+    {
+      "description": {
+        "printed": "Peanut butter 340g"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "2.95"
+      },
+      "line_total": {
+        "printed": "8.85"
+      }
+    },
+    {
+      "description": {
+        "printed": "Toothpaste 75ml"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "2.55"
+      },
+      "line_total": {
+        "printed": "15.30"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "line_total": {
+        "printed": "3.65"
+      }
+    },
+    {
+      "description": {
+        "printed": "Carrots loose"
+      },
+      "quantity": {
+        "printed": "0.999 kg"
+      },
+      "unit_price": {
+        "printed": "1.29"
+      },
+      "line_total": {
+        "printed": "1.29"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Discount Penne pasta 500g"
+      },
+      "amount": {
+        "printed": "-0.50"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "13.29"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "15.41"
+      },
+      "vat_amount": {
+        "printed": "3.54"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "28.70"
+  },
+  "total_vat": {
+    "printed": "3.54"
+  },
+  "total": {
+    "printed": "32.24"
+  },
+  "iban": {
+    "printed": "IE29 AIBK 9311 5212 3456 78"
+  }
+}

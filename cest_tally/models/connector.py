@@ -3,7 +3,16 @@
 Changing provider means changing .env, not the workflow. Never log prompts or
 document content.
 """
+from dataclasses import dataclass
+
 from cest_tally.models.settings import Settings, get_settings
+
+
+@dataclass
+class Reply:
+    text: str
+    input_tokens: int = 0
+    output_tokens: int = 0
 
 
 class LLMClient:
@@ -25,20 +34,28 @@ class LLMClient:
             )
         return self._client
 
-    def complete_json(self, system: str, user: str) -> str:
-        """Return the raw JSON text from the model. Parsing/validation happens elsewhere."""
+    def complete_json(self, system: str, user: str) -> Reply:
+        """Return the model's JSON text and token use. Parsing happens elsewhere."""
         resp = self._get().chat.completions.create(
             model=self.settings.llm_model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             response_format={"type": "json_object"},
             temperature=0,
+            max_tokens=self.settings.llm_max_tokens,
+            extra_body=self.settings.llm_extra_body,
         )
-        return resp.choices[0].message.content or ""
+        return Reply(
+            resp.choices[0].message.content or "",
+            resp.usage.prompt_tokens if resp.usage else 0,
+            resp.usage.completion_tokens if resp.usage else 0,
+        )
 
 
 if __name__ == "__main__":
     # Connection check. Sends one made-up line and no real document.
-    print(LLMClient().complete_json(
+    reply = LLMClient().complete_json(
         'Copy the values exactly as printed. Reply as JSON: {"description": "", "amount": ""}',
         "HALFVOLLE MELK 1L    1,29",
-    ))
+    )
+    print(reply.text)
+    print(f"{reply.output_tokens} output tokens")

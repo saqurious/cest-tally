@@ -10,6 +10,7 @@ from cest_tally.rules.normalise import (
     parse_date,
     parse_quantity,
     parse_rate,
+    parse_unit_price,
 )
 
 
@@ -33,6 +34,12 @@ def test_unreadable_amounts(printed):
     assert parse_amount(printed) is None
 
 
+def test_unit_prices_may_have_three_decimals():
+    assert parse_unit_price("0,981") == Decimal("0.981")
+    assert parse_unit_price("€ 1.899") == Decimal("1.899")
+    assert parse_unit_price("12,50") == Decimal("12.50")
+
+
 def test_quantities_and_rates():
     assert parse_quantity("0,482 kg") == (Decimal("0.482"), "kg")
     assert parse_quantity("2 x") == (Decimal(2), None)
@@ -45,6 +52,7 @@ def test_quantities_and_rates():
     ("03/04/2026", date(2026, 4, 3)),
     ("28.12.26", date(2026, 12, 28)),
     ("28-12-2026 14:32", date(2026, 12, 28)),
+    ("Samedi 28/11/2026 13:40", date(2026, 11, 28)),
     ("5 mrt 2026", date(2026, 3, 5)),
     ("1 août 2026", date(2026, 8, 1)),
     ("14 juillet 2026", date(2026, 7, 14)),

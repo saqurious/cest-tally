@@ -1,0 +1,220 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "The Corner Pantry"
+  },
+  "document_date": {
+    "printed": "21 Jul 2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "061638"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Free range eggs 12"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3.793"
+      },
+      "line_total": {
+        "printed": "7.59"
+      }
+    },
+    {
+      "description": {
+        "printed": "Olive oil 500ml"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "7.753"
+      },
+      "line_total": {
+        "printed": "46.52"
+      }
+    },
+    {
+      "description": {
+        "printed": "Mature cheddar 350g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "4.85"
+      },
+      "line_total": {
+        "printed": "4.85"
+      }
+    },
+    {
+      "description": {
+        "printed": "Chopped tomatoes 400g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "0.85"
+      },
+      "line_total": {
+        "printed": "0.85"
+      }
+    },
+    {
+      "description": {
+        "printed": "Natural yoghurt 500g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "1.652"
+      },
+      "line_total": {
+        "printed": "9.91"
+      }
+    },
+    {
+      "description": {
+        "printed": "Penne pasta 500g"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1.15"
+      },
+      "line_total": {
+        "printed": "2.30"
+      }
+    },
+    {
+      "description": {
+        "printed": "Semi-skimmed milk 1L"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1.25"
+      },
+      "line_total": {
+        "printed": "2.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Wholemeal bread"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "2.35"
+      },
+      "line_total": {
+        "printed": "4.70"
+      }
+    },
+    {
+      "description": {
+        "printed": "Ground coffee 227g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "4.496"
+      },
+      "line_total": {
+        "printed": "4.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Washing-up liquid"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1.892"
+      },
+      "line_total": {
+        "printed": "3.78"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "3.654"
+      },
+      "line_total": {
+        "printed": "10.96"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananas loose"
+      },
+      "quantity": {
+        "printed": "0.805 kg"
+      },
+      "unit_price": {
+        "printed": "1.75"
+      },
+      "line_total": {
+        "printed": "1.41"
+      }
+    },
+    {
+      "description": {
+        "printed": "Carrots loose"
+      },
+      "quantity": {
+        "printed": "0.357 kg"
+      },
+      "unit_price": {
+        "printed": "1.29"
+      },
+      "line_total": {
+        "printed": "0.46"
+      }
+    },
+    {
+      "description": {
+        "printed": "Gala apples"
+      },
+      "quantity": {
+        "printed": "1.379 kg"
+      },
+      "unit_price": {
+        "printed": "2.65"
+      },
+      "line_total": {
+        "printed": "3.65"
+      }
+    }
+  ],
+  "total": {
+    "printed": "103.98"
+  },
+  "iban": {
+    "printed": "IE29 AIBK 9311 5212 3456 78"
+  }
+}

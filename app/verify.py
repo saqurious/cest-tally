@@ -86,7 +86,10 @@ with left_col:
 with right_col:
     st.subheader("Extracted Data")
     if doc is None:
-        st.info("Reading uploaded receipts isn't built yet. Open a sample to see a result.")
+        if not st.session_state.rejection:
+            state.read_upload()
+            st.rerun()
+        st.error(st.session_state.rejection)
         st.stop()
 
     version = st.session_state.version

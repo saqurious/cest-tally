@@ -1,27 +1,74 @@
 """Intake -> Read -> Extract -> Normalise -> Validate -> (Repair -> Normalise)* -> Finalise.
 
-Intake, Read, Extract, Repair and Finalise are still stubs.
+A document that cannot be processed goes straight to Finalise with a rejection.
+Repair and Finalise are still stubs.
 """
-from langgraph.graph import END, StateGraph
+from pathlib import Path
 
-from cest_tally.models.schema import Document
+import pypdfium2
+from langgraph.graph import END, StateGraph
+from openai import OpenAIError
+from pydantic import ValidationError
+
+from cest_tally.models.connector import LLMClient
+from cest_tally.models.extraction import extract_document
 from cest_tally.models.settings import get_settings
+from cest_tally.reading.pdf import read_text_layer
+from cest_tally.reading.rows import rebuild_rows
 from cest_tally.repair.agent import repair
 from cest_tally.rules.normalise import normalise
 from cest_tally.rules.validation import run_checks
 from cest_tally.workflow.state import State
 
+FILE_TYPES = (".pdf", ".jpg", ".jpeg", ".png")
+MAX_BYTES = 10 * 1024 * 1024
+MAX_PAGES = 5
+SCAN_NOT_BUILT = "This is a scan or photo. Reading those isn't built yet."
+
 
 def intake(state: State) -> dict:
-    return {}
+    file_type = Path(state["file_name"]).suffix.lower()
+    if file_type not in FILE_TYPES:
+        return {"rejection": "Only PDF, JPG and PNG files can be read."}
+    if len(state["file"]) > MAX_BYTES:
+        return {"rejection": "The file is larger than 10 MB."}
+    if file_type != ".pdf":
+        return {}
+    try:
+        with pypdfium2.PdfDocument(state["file"]) as pdf:
+            pages = len(pdf)
+    except pypdfium2.PdfiumError:
+        return {"rejection": "This PDF is damaged or locked, so it can't be opened."}
+    return {"rejection": f"The file has more than {MAX_PAGES} pages."} if pages > MAX_PAGES else {}
 
 
 def read(state: State) -> dict:
-    return {}
+    settings = get_settings()
+    if not state["file_name"].lower().endswith(".pdf"):
+        return {"rejection": SCAN_NOT_BUILT}
+    pages = read_text_layer(state["file"], settings.ocr_min_chars)
+    if None in pages:
+        return {"rejection": SCAN_NOT_BUILT}
+    rows = [rebuild_rows(words, settings.row_group_factor) for words in pages]
+    if not any(rows):
+        return {"rejection": "No readable text was found. Try a clearer scan."}
+    return {"pages": rows}
 
 
-def extract(state: State) -> dict:
-    return {"document": state.get("document") or Document()}
+def extract(state: State, client: LLMClient) -> dict:
+    try:
+        document, replies = extract_document(state["pages"], client)
+    except ValidationError:
+        return {"rejection": "The model's answer could not be used. Please try again."}
+    except OpenAIError as error:
+        return {
+            "rejection": f"The model call failed ({type(error).__name__}). "
+                         "Check .env and your usage limit.",
+            "model_failed": True,
+        }
+    if document.document_type == "other":
+        return {"rejection": "This doesn't look like a till receipt.", "replies": replies}
+    return {"document": document, "replies": replies}
 
 
 def normalise_node(state: State) -> dict:
@@ -42,6 +89,10 @@ def finalise(state: State) -> dict:
     return {}
 
 
+def unless_rejected(next_step: str):
+    return lambda state: "finalise" if state.get("rejection") else next_step
+
+
 def route_after_validate(state: State) -> str:
     """Repair only while checks fail and attempts remain; otherwise finish."""
     s = get_settings()
@@ -50,19 +101,20 @@ def route_after_validate(state: State) -> str:
     return "finalise"
 
 
-def build_graph():
+def build_graph(client: LLMClient | None = None):
+    client = client or LLMClient()
     g = StateGraph(State)
     for name, fn in [
-        ("intake", intake), ("read", read), ("extract", extract), ("normalise", normalise_node),
-        ("validate", validate), ("repair", repair_node), ("finalise", finalise),
+        ("intake", intake), ("read", read), ("extract", lambda state: extract(state, client)),
+        ("normalise", normalise_node), ("validate", validate), ("repair", repair_node),
+        ("finalise", finalise),
     ]:
         g.add_node(name, fn)
     g.set_entry_point("intake")
-    g.add_edge("intake", "read")
-    g.add_edge("read", "extract")
-    g.add_edge("extract", "normalise")
+    for step, following in (("intake", "read"), ("read", "extract"), ("extract", "normalise")):
+        g.add_conditional_edges(step, unless_rejected(following), [following, "finalise"])
     g.add_edge("normalise", "validate")
-    g.add_conditional_edges("validate", route_after_validate, {"repair": "repair", "finalise": "finalise"})
+    g.add_conditional_edges("validate", route_after_validate, ["repair", "finalise"])
     g.add_edge("repair", "normalise")
     g.add_edge("finalise", END)
     return g.compile()

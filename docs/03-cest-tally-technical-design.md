@@ -75,7 +75,7 @@ Every extracted value keeps its history, so an error can be traced to the step t
 - Amounts are stored as exact decimals, never as floating-point numbers.
 - When an amount has both a point and a comma, the last one is the decimal mark.
 - When an amount has only one mark, two digits after it mean decimals and three digits mean thousands.
-- Weights are the exception: 0,482 kg means 0.482.
+- Weights and unit prices are the exception: 0,482 kg means 0.482, and a unit price of 0,981 means 0.981.
 - Dates are read as day, month, year. A date that is impossible in that order is flagged, not guessed.
 - An unreadable value keeps its printed form and is flagged.
 
@@ -86,7 +86,7 @@ Pydantic defines and enforces the structure. The field list is in the functional
 The reading method is chosen for each page, because one PDF can mix text pages and scans.
 
 1. Try to read the page’s text directly with pdfplumber.
-2. If the page has fewer than 50 readable characters, turn it into an image with pypdfium2 at 300 dpi and use OCR.
+2. If the page holds a picture and fewer than 50 readable characters, turn it into an image with pypdfium2 at 300 dpi and use OCR.
 3. For OCR pages, correct the rotation and straighten the image first.
 4. Rebuild the printed rows from the word positions.
 

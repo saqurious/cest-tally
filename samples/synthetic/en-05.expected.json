@@ -1,0 +1,264 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "The Corner Pantry"
+  },
+  "document_date": {
+    "printed": "29-09-26"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "012703"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Mature cheddar 350g"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "4.85"
+      },
+      "line_total": {
+        "printed": "9.70"
+      }
+    },
+    {
+      "description": {
+        "printed": "Penne pasta 500g"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1.15"
+      },
+      "line_total": {
+        "printed": "2.30"
+      }
+    },
+    {
+      "description": {
+        "printed": "Wholemeal bread"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "2.35"
+      },
+      "line_total": {
+        "printed": "2.35"
+      }
+    },
+    {
+      "description": {
+        "printed": "Ground coffee 227g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "4.49"
+      },
+      "line_total": {
+        "printed": "4.49"
+      }
+    },
+    {
+      "description": {
+        "printed": "Semi-skimmed milk 1L"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "1.25"
+      },
+      "line_total": {
+        "printed": "1.25"
+      }
+    },
+    {
+      "description": {
+        "printed": "Olive oil 500ml"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "7.75"
+      },
+      "line_total": {
+        "printed": "15.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Natural yoghurt 500g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "1.65"
+      },
+      "line_total": {
+        "printed": "1.65"
+      }
+    },
+    {
+      "description": {
+        "printed": "Peanut butter 340g"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "2.95"
+      },
+      "line_total": {
+        "printed": "8.85"
+      }
+    },
+    {
+      "description": {
+        "printed": "Chopped tomatoes 400g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "0.85"
+      },
+      "line_total": {
+        "printed": "0.85"
+      }
+    },
+    {
+      "description": {
+        "printed": "Free range eggs 12"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3.79"
+      },
+      "line_total": {
+        "printed": "7.58"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "3.65"
+      },
+      "line_total": {
+        "printed": "21.90"
+      }
+    },
+    {
+      "description": {
+        "printed": "Toothpaste 75ml"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "2.55"
+      },
+      "line_total": {
+        "printed": "2.55"
+      }
+    },
+    {
+      "description": {
+        "printed": "Gala apples"
+      },
+      "quantity": {
+        "printed": "0.891 kg"
+      },
+      "unit_price": {
+        "printed": "2.65"
+      },
+      "line_total": {
+        "printed": "2.36"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananas loose"
+      },
+      "quantity": {
+        "printed": "0.324 kg"
+      },
+      "unit_price": {
+        "printed": "1.75"
+      },
+      "line_total": {
+        "printed": "0.57"
+      }
+    },
+    {
+      "description": {
+        "printed": "Carrots loose"
+      },
+      "quantity": {
+        "printed": "0.543 kg"
+      },
+      "unit_price": {
+        "printed": "1.29"
+      },
+      "line_total": {
+        "printed": "0.70"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "58.15"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "19.88"
+      },
+      "vat_amount": {
+        "printed": "4.57"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "78.03"
+  },
+  "total_vat": {
+    "printed": "4.57"
+  },
+  "total": {
+    "printed": "82.60"
+  },
+  "iban": {
+    "printed": "IE29 AIBK 9311 5212 3456 78"
+  }
+}

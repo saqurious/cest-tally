@@ -1,0 +1,115 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Kruidenier De Molen"
+  },
+  "document_date": {
+    "printed": "Donderdag 05/02/2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "019815"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "EIER.12 ST"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "3,89"
+      },
+      "line_total": {
+        "printed": "3,89"
+      }
+    },
+    {
+      "description": {
+        "printed": "KOFF.GEMALEN 250G"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "4,65"
+      },
+      "line_total": {
+        "printed": "4,65"
+      }
+    },
+    {
+      "description": {
+        "printed": "TOMATEN"
+      },
+      "quantity": {
+        "printed": "0,491 kg"
+      },
+      "unit_price": {
+        "printed": "2,89"
+      },
+      "line_total": {
+        "printed": "1,42"
+      }
+    },
+    {
+      "description": {
+        "printed": "APPE.JONAGOLD"
+      },
+      "quantity": {
+        "printed": "0,787 kg"
+      },
+      "unit_price": {
+        "printed": "2,35"
+      },
+      "line_total": {
+        "printed": "1,85"
+      }
+    },
+    {
+      "description": {
+        "printed": "AFWA.500ML"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "1,99"
+      },
+      "line_total": {
+        "printed": "1,99"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "11,14"
+      },
+      "vat_amount": {
+        "printed": "0,67"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "1,64"
+      },
+      "vat_amount": {
+        "printed": "0,35"
+      }
+    }
+  ],
+  "total": {
+    "printed": "13,80"
+  }
+}

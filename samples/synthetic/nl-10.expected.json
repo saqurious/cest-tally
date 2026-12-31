@@ -1,0 +1,103 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Kruidenier De Molen"
+  },
+  "document_date": {
+    "printed": "12 jul 2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "003832"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Pindakaas 350g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "2,994"
+      },
+      "line_total": {
+        "printed": "17,96"
+      }
+    },
+    {
+      "description": {
+        "printed": "Afwasmiddel 500ml"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "1,991"
+      },
+      "line_total": {
+        "printed": "5,97"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananen"
+      },
+      "quantity": {
+        "printed": "1,045 kg"
+      },
+      "unit_price": {
+        "printed": "1,99"
+      },
+      "line_total": {
+        "printed": "2,08"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Korting Pindakaas 350g"
+      },
+      "amount": {
+        "printed": "-1,25"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "17,73"
+      },
+      "vat_amount": {
+        "printed": "1,06"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "4,93"
+      },
+      "vat_amount": {
+        "printed": "1,04"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "22,66"
+  },
+  "total_vat": {
+    "printed": "2,10"
+  },
+  "total": {
+    "printed": "24,76"
+  }
+}

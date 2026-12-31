@@ -1,0 +1,118 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Kruidenier De Molen"
+  },
+  "document_date": {
+    "printed": "Dinsdag 24/02/2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "030975"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Tomatenblokjes 400g"
+      },
+      "line_total": {
+        "printed": "0,79"
+      }
+    },
+    {
+      "description": {
+        "printed": "Koffie gemalen 250g"
+      },
+      "line_total": {
+        "printed": "4,65"
+      }
+    },
+    {
+      "description": {
+        "printed": "Olijfolie 500ml"
+      },
+      "line_total": {
+        "printed": "7,95"
+      }
+    },
+    {
+      "description": {
+        "printed": "Keukenrol 4 st"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "3,49"
+      },
+      "line_total": {
+        "printed": "10,47"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Statiegeld"
+      },
+      "amount": {
+        "printed": "0,60"
+      }
+    },
+    {
+      "description": {
+        "printed": "Afronding"
+      },
+      "amount": {
+        "printed": "-0,01"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "12,63"
+      },
+      "vat_amount": {
+        "printed": "0,76"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "8,65"
+      },
+      "vat_amount": {
+        "printed": "1,82"
+      }
+    },
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "0,60"
+      },
+      "vat_amount": {
+        "printed": "0,00"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "21,88"
+  },
+  "total_vat": {
+    "printed": "2,58"
+  },
+  "total": {
+    "printed": "24,45"
+  }
+}

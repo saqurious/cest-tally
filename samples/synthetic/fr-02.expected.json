@@ -1,0 +1,101 @@
+{
+  "document_type": "receipt",
+  "language": "fr",
+  "seller": {
+    "printed": "Épicerie du Moulin"
+  },
+  "document_date": {
+    "printed": "6 août 2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "058715"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "PAIN.COMPLET"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "2,60"
+      },
+      "line_total": {
+        "printed": "5,20"
+      }
+    },
+    {
+      "description": {
+        "printed": "COURGETTES"
+      },
+      "quantity": {
+        "printed": "0,547 kg"
+      },
+      "unit_price": {
+        "printed": "1,88"
+      },
+      "line_total": {
+        "printed": "1,03"
+      }
+    },
+    {
+      "description": {
+        "printed": "BANANES"
+      },
+      "quantity": {
+        "printed": "0,684 kg"
+      },
+      "unit_price": {
+        "printed": "1,99"
+      },
+      "line_total": {
+        "printed": "1,36"
+      }
+    },
+    {
+      "description": {
+        "printed": "DENT.75ML"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "2,39"
+      },
+      "line_total": {
+        "printed": "4,78"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "7,16"
+      },
+      "vat_amount": {
+        "printed": "0,43"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "3,95"
+      },
+      "vat_amount": {
+        "printed": "0,83"
+      }
+    }
+  ],
+  "total": {
+    "printed": "12,37"
+  }
+}

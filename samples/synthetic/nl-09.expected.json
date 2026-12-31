@@ -1,0 +1,206 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Buurtmarkt Linde"
+  },
+  "document_date": {
+    "printed": "19/11/2026 12:37"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "022955"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Spaghetti 500g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "1,19"
+      },
+      "line_total": {
+        "printed": "1,19"
+      }
+    },
+    {
+      "description": {
+        "printed": "Halfvolle melk 1L"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "1,29"
+      },
+      "line_total": {
+        "printed": "7,74"
+      }
+    },
+    {
+      "description": {
+        "printed": "Pindakaas 350g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "2,99"
+      },
+      "line_total": {
+        "printed": "2,99"
+      }
+    },
+    {
+      "description": {
+        "printed": "Volkorenbrood"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "2,75"
+      },
+      "line_total": {
+        "printed": "16,50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Tomatenblokjes 400g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "0,798"
+      },
+      "line_total": {
+        "printed": "0,80"
+      }
+    },
+    {
+      "description": {
+        "printed": "Yoghurt naturel 1kg"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1,85"
+      },
+      "line_total": {
+        "printed": "3,70"
+      }
+    },
+    {
+      "description": {
+        "printed": "Olijfolie 500ml"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "7,95"
+      },
+      "line_total": {
+        "printed": "7,95"
+      }
+    },
+    {
+      "description": {
+        "printed": "Jonge kaas 400g"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "5,494"
+      },
+      "line_total": {
+        "printed": "16,48"
+      }
+    },
+    {
+      "description": {
+        "printed": "Eieren 12 st"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "3,892"
+      },
+      "line_total": {
+        "printed": "23,35"
+      }
+    },
+    {
+      "description": {
+        "printed": "Tandpasta 75ml"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "2,451"
+      },
+      "line_total": {
+        "printed": "2,45"
+      }
+    },
+    {
+      "description": {
+        "printed": "Tomaten"
+      },
+      "quantity": {
+        "printed": "0,499 kg"
+      },
+      "unit_price": {
+        "printed": "2,89"
+      },
+      "line_total": {
+        "printed": "1,44"
+      }
+    },
+    {
+      "description": {
+        "printed": "Appels Jonagold"
+      },
+      "quantity": {
+        "printed": "0,757 kg"
+      },
+      "unit_price": {
+        "printed": "2,35"
+      },
+      "line_total": {
+        "printed": "1,78"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananen"
+      },
+      "quantity": {
+        "printed": "1,317 kg"
+      },
+      "unit_price": {
+        "printed": "1,99"
+      },
+      "line_total": {
+        "printed": "2,62"
+      }
+    }
+  ],
+  "total": {
+    "printed": "88,99"
+  },
+  "iban": {
+    "printed": "BE68 5390 0754 7034"
+  }
+}

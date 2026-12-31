@@ -17,7 +17,9 @@ from cest_tally.rules.normalise import (
     parse_rate,
 )
 from cest_tally.rules.validation import run_checks
+from cest_tally.workflow.graph import build_graph
 
+NEXT_STEP = {"intake": "Reading the text…", "read": "Filling in the fields…"}
 SAMPLES_DIR = Path(__file__).parent.parent / "samples"
 SAMPLES = sorted(p.stem for p in SAMPLES_DIR.glob("*.json"))
 
@@ -52,7 +54,7 @@ TABLES = {
 
 
 def _open(doc: Document | None, file_name: str, file: bytes) -> None:
-    st.session_state.update(file_name=file_name, file=file)
+    st.session_state.update(file_name=file_name, file=file, rejection=None)
     _set_result(doc)
 
 
@@ -77,6 +79,22 @@ def open_upload() -> None:
         open_sample()
     else:
         _open(None, upload.name, upload.getvalue())
+
+
+def read_upload() -> None:
+    """Run the workflow on the uploaded file, showing the current step."""
+    with st.status("Checking the file…") as status:
+        result = {}
+        steps = build_graph().stream(
+            {"file": st.session_state.file, "file_name": st.session_state.file_name},
+            stream_mode="updates",
+        )
+        for update in steps:
+            step, changes = next(iter(update.items()))
+            result.update(changes or {})
+            status.update(label=NEXT_STEP.get(step, "Checking the amounts…"))
+    st.session_state.rejection = result.get("rejection")
+    _set_result(result.get("document"))
 
 
 def display(field: Value, unit: str | None = None) -> str:

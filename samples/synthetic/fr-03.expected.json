@@ -1,0 +1,94 @@
+{
+  "document_type": "receipt",
+  "language": "fr",
+  "seller": {
+    "printed": "Au Panier Vert"
+  },
+  "document_date": {
+    "printed": "Lundi 20/04/2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "032416"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Oeufs plein air x12"
+      },
+      "line_total": {
+        "printed": "3,95"
+      }
+    },
+    {
+      "description": {
+        "printed": "Liquide vaisselle"
+      },
+      "line_total": {
+        "printed": "2,05"
+      }
+    },
+    {
+      "description": {
+        "printed": "Pommes Gala"
+      },
+      "quantity": {
+        "printed": "0,435 kg"
+      },
+      "unit_price": {
+        "printed": "2,49"
+      },
+      "line_total": {
+        "printed": "1,08"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Remise Oeufs plein air x12"
+      },
+      "amount": {
+        "printed": "-1,25"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "5,5%"
+      },
+      "taxable_amount": {
+        "printed": "3,58"
+      },
+      "vat_amount": {
+        "printed": "0,20"
+      }
+    },
+    {
+      "rate": {
+        "printed": "20%"
+      },
+      "taxable_amount": {
+        "printed": "1,71"
+      },
+      "vat_amount": {
+        "printed": "0,34"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "5,29"
+  },
+  "total_vat": {
+    "printed": "0,54"
+  },
+  "total": {
+    "printed": "5,83"
+  },
+  "iban": {
+    "printed": "BE68 5390 0754 7034"
+  }
+}

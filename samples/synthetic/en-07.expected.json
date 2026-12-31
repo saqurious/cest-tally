@@ -1,0 +1,80 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "The Corner Pantry"
+  },
+  "document_date": {
+    "printed": "Thursday 02/04/2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "096019"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Peanut butter 340g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "2.95"
+      },
+      "line_total": {
+        "printed": "2.95"
+      }
+    },
+    {
+      "description": {
+        "printed": "Free range eggs 12"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3.79"
+      },
+      "line_total": {
+        "printed": "7.58"
+      }
+    },
+    {
+      "description": {
+        "printed": "Olive oil 500ml"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "7.75"
+      },
+      "line_total": {
+        "printed": "46.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "3.65"
+      },
+      "line_total": {
+        "printed": "10.95"
+      }
+    }
+  ],
+  "total": {
+    "printed": "67.98"
+  },
+  "iban": {
+    "printed": "IE29 AIBK 9311 5212 3456 78"
+  }
+}

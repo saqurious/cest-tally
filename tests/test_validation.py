@@ -58,6 +58,12 @@ def test_each_check_fails(check_id, change):
     assert status(doc)[check_id] == "failed"
 
 
+def test_missing_line_total_fails():
+    doc = receipt()
+    doc.line_items[1].line_total.printed = None
+    assert status(doc)["V-9"] == "failed"
+
+
 def test_future_date_fails():
     doc = receipt()
     doc.document_date.printed = (date.today() + timedelta(days=1)).strftime("%d/%m/%Y")

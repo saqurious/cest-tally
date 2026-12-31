@@ -100,8 +100,13 @@ def check_iban(doc: Document) -> CheckResult:
 
 
 def check_required(doc: Document) -> CheckResult:
-    missing = [f for f in ("seller", "document_date", "total") if getattr(doc, f).value is None]
-    return _result("V-9", True, missing, [f"Missing: {', '.join(missing)}"] if missing else [])
+    names = {"seller": "seller", "document_date": "date", "total": "total to pay"}
+    missing = {field: name for field, name in names.items() if getattr(doc, field).value is None}
+    for i, item in enumerate(doc.line_items):
+        if item.line_total.value is None:
+            missing[f"line_items[{i}].line_total"] = f"line total in row {i + 1}"
+    reasons = [f"Missing: {', '.join(missing.values())}"] if missing else []
+    return _result("V-9", True, list(missing), reasons)
 
 
 def run_checks(doc: Document) -> list[CheckResult]:

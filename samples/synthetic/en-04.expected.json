@@ -1,0 +1,103 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "Greenfield Grocers"
+  },
+  "document_date": {
+    "printed": "20/09/2026 16:08"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "032124"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Olive oil 500ml"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "7.75"
+      },
+      "line_total": {
+        "printed": "46.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Toothpaste 75ml"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "2.55"
+      },
+      "line_total": {
+        "printed": "2.55"
+      }
+    },
+    {
+      "description": {
+        "printed": "Washing-up liquid"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "1.89"
+      },
+      "line_total": {
+        "printed": "5.67"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Deposit"
+      },
+      "amount": {
+        "printed": "0.30"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "46.80"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "6.68"
+      },
+      "vat_amount": {
+        "printed": "1.54"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "53.48"
+  },
+  "total_vat": {
+    "printed": "1.54"
+  },
+  "total": {
+    "printed": "55.02"
+  }
+}

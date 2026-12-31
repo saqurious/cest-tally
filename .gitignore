@@ -25,3 +25,6 @@ dist/
 .claude/
 .DS_Store
 Thumbs.db
+
+# test reports
+evaluation/reports/

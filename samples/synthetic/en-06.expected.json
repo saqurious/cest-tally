@@ -1,0 +1,125 @@
+{
+  "document_type": "receipt",
+  "language": "en",
+  "seller": {
+    "printed": "Greenfield Grocers"
+  },
+  "document_date": {
+    "printed": "25/10/2026 13:17"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "080698"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Semi-skimmed milk 1L"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "1.25"
+      },
+      "line_total": {
+        "printed": "2.50"
+      }
+    },
+    {
+      "description": {
+        "printed": "Chopped tomatoes 400g"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "0.85"
+      },
+      "line_total": {
+        "printed": "2.55"
+      }
+    },
+    {
+      "description": {
+        "printed": "Kitchen roll 4pk"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "3.65"
+      },
+      "line_total": {
+        "printed": "21.90"
+      }
+    },
+    {
+      "description": {
+        "printed": "Washing-up liquid"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "1.89"
+      },
+      "line_total": {
+        "printed": "11.34"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Deposit"
+      },
+      "amount": {
+        "printed": "0.60"
+      }
+    },
+    {
+      "description": {
+        "printed": "Rounding"
+      },
+      "amount": {
+        "printed": "0.01"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "5.65"
+      },
+      "vat_amount": {
+        "printed": "0.00"
+      }
+    },
+    {
+      "rate": {
+        "printed": "23%"
+      },
+      "taxable_amount": {
+        "printed": "27.02"
+      },
+      "vat_amount": {
+        "printed": "6.22"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "32.67"
+  },
+  "total_vat": {
+    "printed": "6.22"
+  },
+  "total": {
+    "printed": "38.90"
+  }
+}

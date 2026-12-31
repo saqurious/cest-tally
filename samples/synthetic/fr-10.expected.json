@@ -1,0 +1,131 @@
+{
+  "document_type": "receipt",
+  "language": "fr",
+  "seller": {
+    "printed": "Épicerie du Moulin"
+  },
+  "document_date": {
+    "printed": "Dimanche 23/08/2026"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "066809"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Confiture fraise 370g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "3,15"
+      },
+      "line_total": {
+        "printed": "18,90"
+      }
+    },
+    {
+      "description": {
+        "printed": "Haricots verts 400g"
+      },
+      "quantity": {
+        "printed": "1"
+      },
+      "unit_price": {
+        "printed": "1,355"
+      },
+      "line_total": {
+        "printed": "1,36"
+      }
+    },
+    {
+      "description": {
+        "printed": "Dentifrice 75ml"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "2,39"
+      },
+      "line_total": {
+        "printed": "4,78"
+      }
+    },
+    {
+      "description": {
+        "printed": "Essuie-tout x4"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "3,59"
+      },
+      "line_total": {
+        "printed": "7,18"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananes"
+      },
+      "quantity": {
+        "printed": "0,434 kg"
+      },
+      "unit_price": {
+        "printed": "1,99"
+      },
+      "line_total": {
+        "printed": "0,86"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Remise Confiture fraise 370g"
+      },
+      "amount": {
+        "printed": "-0,50"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "19,45"
+      },
+      "vat_amount": {
+        "printed": "1,17"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "9,88"
+      },
+      "vat_amount": {
+        "printed": "2,08"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "29,33"
+  },
+  "total_vat": {
+    "printed": "3,25"
+  },
+  "total": {
+    "printed": "32,58"
+  }
+}

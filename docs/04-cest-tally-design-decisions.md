@@ -1,6 +1,6 @@
 # C'est Tally: design decisions
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 Related documents:
 - [01-cest-tally-business-requirements](01-cest-tally-business-requirements.md)
@@ -88,18 +88,23 @@ Related documents:
 | D-41 | The subtotal field excludes VAT. A till subtotal that includes VAT is left out. | Otherwise check V-5 would add VAT twice and flag correct receipts. |
 | D-42 | The pilot exports the full result as JSON and the line items as CSV. | CSV opens in a spreadsheet, and the UI code already exports line items this way. |
 | D-43 | The interface uses the ivory, taupe and forest green theme, the shield logo, and Source Serif 4 for the product name. | Chosen for now. The font file is stored in the repo, so it works offline and contacts no outside service. |
+| D-44 | The 30 synthetic receipts use four layouts, and 12 of them carry clutter such as adverts, loyalty points and vouchers. | Real receipts contain text that must not end up in the result. |
+| D-45 | Some real Colruyt receipts are tested as a pair: the PDF and a scan of the same purchase. | The PDF gives the correct answers, and the difference in score shows what OCR costs. |
 
 ## Proposed
 
 | ID | Proposal | Reason |
 |---|---|---|
-| P-01 | Qwen4-35B-A3B is the default model, compared with Gemini 3.1 Flash-Lite and Grok 4.3. | Lowest estimated cost, but it depends on what the API offers. |
 | P-02 | All model calls go through one connector. | The provider can change without changing the workflow. |
 | P-03 | The reading method is chosen for each page, not for each file. | One PDF can mix text pages and scans. |
 | P-04 | The agent never corrects errors that are printed on the document. | The result must match the document, so the user decides. |
 | P-05 | LangSmith tracing and Streamlit usage statistics are switched off. | Tracing would send document content to another service. |
 | P-06 | The Docker image includes the OCR engine and its language files. | Nothing needs downloading on first use. |
 | P-07 | Repair results also count correct values that the agent made wrong. | Shows the agent's harm as well as its benefit. |
+| P-08 | A page counts as a scan only if it holds a picture and has fewer than 50 characters. | A nearly empty last page of a text PDF does not need OCR. |
+| P-09 | A value that is cut off on a scan counts as correct only if it is left blank or flagged. | Filling it in would be guessing. |
+| P-10 | gpt-4.1-mini is the default model for the pilot. | It answers without thinking first. Qwen3.8-27B thinks, the provider offers no setting to stop that, and it used up the daily token limit. |
+| P-11 | Check V-9 also fails when a receipt line has no line total. | In the first full test, lines without an amount were not flagged. |
 
 ## Left for later versions
 
@@ -136,5 +141,6 @@ Related documents:
 | pip for packages | uv |
 | Pilot on 2 January | 3 January |
 | Single retry with a stronger model | Repair agent |
+| Qwen as the proposed default model | gpt-4.1-mini |
 | Repair agent as optional | Repair agent as a "Must" |
 | Five-page interface in the mockup | Two pages for the pilot |

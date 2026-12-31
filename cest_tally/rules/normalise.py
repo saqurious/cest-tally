@@ -25,6 +25,14 @@ def parse_amount(printed: str) -> Decimal | None:
     return Decimal(f"{sign}{re.sub('[.,]', '', whole)}.{decimals or '0'}")
 
 
+def parse_unit_price(printed: str) -> Decimal | None:
+    """Like an amount, but '0,981' is 0.981, because tills print three decimals here."""
+    s = re.sub(r"€|EUR|\s", "", printed, flags=re.IGNORECASE)
+    if re.fullmatch(r"\d+[.,]\d{3}", s):
+        return Decimal(s.replace(",", "."))
+    return parse_amount(s)
+
+
 def parse_quantity(printed: str) -> tuple[Decimal | None, str | None]:
     """'0,482 kg' -> (0.482, 'kg'), '2 x' -> (2, None). The mark is always decimal."""
     m = re.fullmatch(r"(-?\d+(?:[.,]\d+)?)\s*([a-z]*)", printed.strip().lower())
@@ -40,10 +48,10 @@ def parse_rate(printed: str) -> Decimal | None:
 
 
 def parse_date(printed: str) -> date | None:
-    """Day, month, year, with an optional time after it."""
+    """Day, month, year, with an optional weekday before it and time after it."""
     s = printed.strip().lower().translate(str.maketrans("éèû", "eeu"))
     m = re.fullmatch(
-        r"(\d{1,2})[\s./-]+(\d{1,2}|[a-z]+)[\s./-]+(\d{4}|\d{2})(?:[\s,]+\d{1,2}[:h]\d{2}.*)?", s
+        r"(?:[a-z]+[\s.,]+)?(\d{1,2})[\s./-]+(\d{1,2}|[a-z]+)[\s./-]+(\d{4}|\d{2})(?:[\s,]+\d{1,2}[:h]\d{2}.*)?", s
     )
     if not m:
         return None
@@ -91,7 +99,7 @@ def normalise(doc: Document) -> Document:
         if item.quantity.source != Source.USER:
             item.unit = parse_quantity(item.quantity.printed or "")[1]
         _convert(item.quantity, lambda s: parse_quantity(s)[0])
-        _convert(item.unit_price, parse_amount)
+        _convert(item.unit_price, parse_unit_price)
         _convert(item.line_total, parse_amount)
     for adjustment in doc.adjustments:
         _convert(adjustment.description, str.strip)

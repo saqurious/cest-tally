@@ -1,0 +1,95 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Kruidenier De Molen"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Tomatenblokjes 400g"
+      },
+      "quantity": {
+        "printed": "2"
+      },
+      "unit_price": {
+        "printed": "0,79"
+      },
+      "line_total": {
+        "printed": "1,58"
+      }
+    },
+    {
+      "description": {
+        "printed": "Eieren 12 st"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "3,89"
+      },
+      "line_total": {
+        "printed": "11,67"
+      }
+    },
+    {
+      "description": {
+        "printed": "Tandpasta 75ml"
+      },
+      "line_total": {
+        "printed": "2,45"
+      }
+    },
+    {
+      "description": {
+        "printed": "Keukenrol 4 st"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "3,49"
+      },
+      "line_total": {
+        "printed": "10,47"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "12,50"
+      },
+      "vat_amount": {
+        "printed": "0,75"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "10,68"
+      },
+      "vat_amount": {
+        "printed": "2,24"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "23,18"
+  },
+  "total_vat": {
+    "printed": "2,99"
+  },
+  "total": {
+    "printed": "26,17"
+  }
+}

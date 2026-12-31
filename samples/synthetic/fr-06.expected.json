@@ -1,0 +1,110 @@
+{
+  "document_type": "receipt",
+  "language": "fr",
+  "seller": {
+    "printed": "Épicerie du Moulin"
+  },
+  "document_date": {
+    "printed": "16-10-26"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "081245"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Café moulu 250g"
+      },
+      "line_total": {
+        "printed": "4,79"
+      }
+    },
+    {
+      "description": {
+        "printed": "Huile d'olive 50cl"
+      },
+      "line_total": {
+        "printed": "7,90"
+      }
+    },
+    {
+      "description": {
+        "printed": "Liquide vaisselle"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "2,05"
+      },
+      "line_total": {
+        "printed": "12,30"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Consigne"
+      },
+      "amount": {
+        "printed": "0,10"
+      }
+    },
+    {
+      "description": {
+        "printed": "Arrondi"
+      },
+      "amount": {
+        "printed": "0,01"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "6%"
+      },
+      "taxable_amount": {
+        "printed": "11,97"
+      },
+      "vat_amount": {
+        "printed": "0,72"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "10,17"
+      },
+      "vat_amount": {
+        "printed": "2,13"
+      }
+    },
+    {
+      "rate": {
+        "printed": "0%"
+      },
+      "taxable_amount": {
+        "printed": "0,10"
+      },
+      "vat_amount": {
+        "printed": "0,00"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "22,24"
+  },
+  "total_vat": {
+    "printed": "2,85"
+  },
+  "total": {
+    "printed": "25,10"
+  }
+}

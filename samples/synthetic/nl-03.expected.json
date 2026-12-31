@@ -1,0 +1,134 @@
+{
+  "document_type": "receipt",
+  "language": "nl",
+  "seller": {
+    "printed": "Buurtmarkt Linde"
+  },
+  "document_date": {
+    "printed": "28-03-26"
+  },
+  "currency": {
+    "printed": "EUR"
+  },
+  "document_number": {
+    "printed": "059264"
+  },
+  "line_items": [
+    {
+      "description": {
+        "printed": "Spaghetti 500g"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "1,19"
+      },
+      "line_total": {
+        "printed": "3,57"
+      }
+    },
+    {
+      "description": {
+        "printed": "Pindakaas 350g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "2,99"
+      },
+      "line_total": {
+        "printed": "17,94"
+      }
+    },
+    {
+      "description": {
+        "printed": "Koffie gemalen 250g"
+      },
+      "quantity": {
+        "printed": "6"
+      },
+      "unit_price": {
+        "printed": "4,65"
+      },
+      "line_total": {
+        "printed": "27,90"
+      }
+    },
+    {
+      "description": {
+        "printed": "Keukenrol 4 st"
+      },
+      "quantity": {
+        "printed": "3"
+      },
+      "unit_price": {
+        "printed": "3,49"
+      },
+      "line_total": {
+        "printed": "10,47"
+      }
+    },
+    {
+      "description": {
+        "printed": "Appels Jonagold"
+      },
+      "quantity": {
+        "printed": "1,286 kg"
+      },
+      "unit_price": {
+        "printed": "2,35"
+      },
+      "line_total": {
+        "printed": "3,02"
+      }
+    }
+  ],
+  "adjustments": [
+    {
+      "description": {
+        "printed": "Korting Spaghetti 500g"
+      },
+      "amount": {
+        "printed": "-0,50"
+      }
+    }
+  ],
+  "vat_lines": [
+    {
+      "rate": {
+        "printed": "9%"
+      },
+      "taxable_amount": {
+        "printed": "47,64"
+      },
+      "vat_amount": {
+        "printed": "4,29"
+      }
+    },
+    {
+      "rate": {
+        "printed": "21%"
+      },
+      "taxable_amount": {
+        "printed": "8,65"
+      },
+      "vat_amount": {
+        "printed": "1,82"
+      }
+    }
+  ],
+  "subtotal": {
+    "printed": "56,29"
+  },
+  "total_vat": {
+    "printed": "6,11"
+  },
+  "total": {
+    "printed": "62,40"
+  },
+  "iban": {
+    "printed": "BE68 5390 0754 7034"
+  }
+}
