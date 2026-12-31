@@ -67,14 +67,14 @@ Two test sets are scored separately, because synthetic documents are usually eas
 
 | Test set | Size | Correct answers | Kept in the code repository |
 | --- | --- | --- | --- |
-| Real grocery documents | 10–20 | Typed by hand | Scores only |
+| Real grocery receipts | 10–20 | Taken from the PDF version, or typed by hand | No |
 | Synthetic till receipts | 30 | Created with the document | Documents and scores |
 
 Half of the real set is used for improvements. The other half stays untouched until the final score.
 
 The synthetic set has 10 documents per language, and accuracy is reported for Dutch, French and English separately.
 
-The targets below are proposals, to be confirmed after the first test run.
+The targets below are proposals, to be confirmed after the final score.
 
 | Measure | Clean PDFs | Scans and photos |
 | --- | --- | --- |
@@ -83,12 +83,22 @@ The targets below are proposals, to be confirmed after the first test run.
 | Line items fully correct | 90% | 70% |
 | Results in a valid structure | 100% | 100% |
 
+**First results, 31 December 2026** (gpt-4.1-mini, without the repair agent)
+
+| Measure, on real receipts | PDFs | Scans and photos |
+| --- | --- | --- |
+| Header fields correct | 94% | 100% |
+| Totals and VAT correct | 86% | 92% |
+| Line items fully correct | 100% | 76% |
+
+These figures come from only eight files: four PDFs and four scans, three of which show the same purchase as a PDF. All are French. They were also used to improve the app, so they are not the final score. Five of the eight files had mistakes, and two of those five were not flagged by the checks.
+
 The results also report invented values, cost per 1,000 documents and time per document. Missing a target does not block the pilot, but the release notes must explain why.
 
 ## Constraints
 
 - **Technology:** Python, LangGraph to run the steps, text recognition (OCR) with RapidOCR followed by a language model, a Streamlit interface and one Docker container.
-- **Models to compare:** Qwen4-35B-A3B as the proposed default, against Gemini 3.1 Flash-Lite and Grok 4.3. The provider and model are set in a local .env file, so they can change without a code change.
+- **Models to compare:** gpt-4.1-mini is the default, compared with gpt-4.1-nano and Qwen3.8-27B. The provider and model are set in a local .env file, so they can change without a code change.
 - **Privacy:** names, contact details, loyalty numbers, card details, payment references and barcodes are removed from real test documents. The pilot uses only these and synthetic documents. Customer documents will contain personal data, so customer launch needs an EU-hosted model provider, a data processing agreement and a deletion policy.
 - **Test documents:** real documents stay out of the code repository and its history.
 - **Secrets:** the API key and any private API address are never stored in the code, the Docker image or the repo.
@@ -98,8 +108,8 @@ The results also report invented values, cost per 1,000 documents and time per d
 
 Each day ends with something that works.
 
-1. **Dec 31, 2026, extraction:** agree the data structure, create the synthetic documents and build the fixed workflow for text-based PDFs. Done when one PDF per language gives correct results.
-2. **Jan 1, 2027, scans and scoring:** add OCR, type the correct answers for the real documents and score both test sets. Done when the first accuracy figures exist.
+1. **Dec 31, 2026, extraction (done):** agree the data structure, create the synthetic documents and build the fixed workflow for text-based PDFs. Done when one PDF per language gives correct results.
+2. **Jan 1, 2027, scans and scoring (mostly done on Dec 31):** add OCR, prepare the correct answers for the real documents and score both test sets. Done when the first accuracy figures exist. Still open: more real receipts, ideally Dutch, and a new full run on the synthetic set.
 3. **Jan 2, 2027, improvement:** fix the largest failures, build the repair agent and compare the models. Done when the accuracy report shows results with and without the agent.
 4. **Jan 3, 2027, internal pilot:** connect the two pages to real results, then finish the Docker setup, user guide and release notes. Done when a fresh copy runs with one command.
 
@@ -125,4 +135,5 @@ Customer launch follows the pilot once three conditions are met:
 ## Open questions
 
 - [ ] Does the API key’s owner allow commercial use in this product?
+- [ ] Where does the current API provider process data, and does it offer a data processing agreement?
 - [ ] Who are the first customers, and how many documents do they process each month?

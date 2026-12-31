@@ -104,14 +104,16 @@ All model calls go through one connector. The API address, key and model name ar
 | --- | --- |
 | Input | Rebuilt rows with row numbers, plus the field structure |
 | Output | Values as printed, each with its row number |
-| If structured output is supported | The provider enforces the structure |
-| If it is not | The model is asked for JSON, which Pydantic checks |
+| Structure | The model is asked for JSON, which Pydantic checks |
 | Invalid reply | One new request that names the error, then a failure |
-| Randomness | Temperature 0, with extended reasoning off where possible |
+| Randomness | Temperature 0. Answers can still differ slightly between runs |
+| Thinking | A model that answers directly is preferred. Provider options, such as switching thinking off, can be set in .env |
 | Slow or failed calls | 60-second limit and two retries with a short wait |
 | Cost | Calculated from tokens and a price list in the settings |
 
 The instructions tell the model to copy, not calculate, and to leave missing fields blank. Document text is clearly marked as data, so text on a receipt cannot act as an instruction. Each version of the instructions has a number, which is saved with every test result.
+
+**Split products:** the model sometimes returns one product as two, for example the name and then “1 Kg x 2.20”. Code joins these again before the values are converted.
 
 ## Repair agent
 
@@ -171,17 +173,23 @@ This page only displays saved test reports. It does not start test runs, which c
 
 One command runs a test set through the workflow, scores it and saves a report.
 
-**Test documents:** each has a matching file with the correct answers in the output structure. It also records language, document type, quality, and whether the document is real or synthetic. Real documents and their answers stay in a folder that Git ignores.
+**Test documents:** each has a matching file with the correct answers in the output structure. A scan shares its answers with the PDF of the same purchase. Real receipts are redacted first and stay in a folder that Git ignores.
 
-**Synthetic documents:** a generator creates the answers first, then prints them as a PDF. Copies are then rotated, blurred, faded or creased to imitate scans. A fixed starting number makes every run produce the same set.
+| Set | Folder | Command |
+| --- | --- | --- |
+| Synthetic | samples/synthetic | `uv run python -m evaluation.run_eval` |
+| Real, for improvements | private/redacted | `uv run python -m evaluation.run_eval real` |
+| Real, final score | private/holdout | `uv run python -m evaluation.run_eval final` |
+
+**Synthetic documents:** a generator creates the answers first, then prints them as a PDF. Copies that imitate scans, by rotating, blurring, fading or creasing them, are planned but not built. A fixed starting number makes every run produce the same set.
 
 | Run | Purpose |
 | --- | --- |
-| Three models, agent off | Compare models on accuracy and cost |
+| Three models, agent off, on 10 receipts | Compare models on accuracy and cost |
 | Best model, agent off and on | Measure what the repair agent adds |
 | Best model, untouched real documents | Final score, run once at the end |
 
-A report stores scores, cost, time, model, OCR engine, instruction version and date. It contains no text from real documents. The scoring rules are in the functional requirements.
+Each run saves its own report, with the start date and time in its name. A run that stops at a usage limit continues in the same report. A report stores scores, mistakes, tokens, time, model, instruction version and date, and counts how many receipts with mistakes were not flagged. Reports on real receipts show the values that were wrong, so they stay in the private folder. The scoring rules are in the functional requirements.
 
 The repair comparison also counts correct values that the agent made wrong, not only the ones it fixed.
 
@@ -245,7 +253,7 @@ Document content leaves the computer only when it is sent to the model provider.
 
 Each day leaves a working version, and the riskiest connections are tried early.
 
-1. **Dec 31, 2026:** test the API, define the data structure, conversion and checks, then build the document generator and the workflow for text-based PDFs.
-2. **Jan 1, 2027:** add OCR and row rebuilding for scans, real test documents and scoring.
+1. **Dec 31, 2026 (done):** test the API, define the data structure, conversion and checks, then build the document generator and the workflow for text-based PDFs.
+2. **Jan 1, 2027 (done on Dec 31):** add OCR and row rebuilding for scans, real test documents and scoring.
 3. **Jan 2, 2027:** fix the largest errors, build the repair agent and run the model comparison.
 4. **Jan 3, 2027:** connect both pages, finish the Docker image, run the final score and write the user guide.

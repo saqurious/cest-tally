@@ -5,7 +5,7 @@ extracts header fields, line items, totals and VAT, checks the arithmetic, and
 lets a person verify the result.
 
 Design documents: business requirements, functional requirements, technical
-design and design decisions (`01` to `04`).
+design and design decisions (`01` to `04`), in `docs/`.
 
 ## Quick start (Windows PowerShell)
 
@@ -13,9 +13,17 @@ design and design decisions (`01` to `04`).
 Copy-Item .env.example .env        # then edit .env: LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 .\scripts\dev.ps1 setup            # installs dependencies with uv
 .\scripts\dev.ps1 check            # sends one made-up receipt line to your API
-.\scripts\dev.ps1 test             # smoke tests
+.\scripts\dev.ps1 test             # automated tests, no API key needed
 .\scripts\dev.ps1 run              # Streamlit on http://localhost:8501
 .\scripts\dev.ps1 docker           # build and run in Docker
+```
+
+Accuracy tests call the model, so they use tokens:
+
+```powershell
+uv run python -m evaluation.run_eval          # 30 synthetic receipts
+uv run python -m evaluation.run_eval real     # redacted real receipts in private/redacted
+uv run python -m evaluation.run_eval nl-01    # only the receipts you name
 ```
 
 ## Layout
@@ -28,10 +36,11 @@ Copy-Item .env.example .env        # then edit .env: LLM_API_KEY, LLM_BASE_URL, 
 | `cest_tally/models/` | Data model, settings, model connector |
 | `cest_tally/rules/` | Normalisation and validation checks V-1 to V-9 |
 | `cest_tally/repair/` | Repair agent (max 3 attempts, cost limit) |
-| `evaluation/` | Scoring and evaluation runs |
+| `evaluation/` | Synthetic receipt generator, scoring and accuracy tests |
 | `samples/` | Synthetic documents and expected values (safe to commit) |
-| `private/` | Real redacted documents. Never committed, never in the image |
-| `tests/` | Unit and smoke tests |
+| `private/` | Real receipts. Only the redacted copies are sent to the model. Never committed, never in the image |
+| `tests/` | Automated tests |
+| `docs/` | Design documents |
 
 ## Rules that matter
 

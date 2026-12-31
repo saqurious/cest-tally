@@ -92,6 +92,7 @@ Related documents:
 | D-45 | Some real Colruyt receipts are tested as a pair: the PDF and a scan of the same purchase. | The PDF gives the correct answers, and the difference in score shows what OCR costs. |
 | D-46 | Each test run saves its own report, named after the date and time it started. A stopped run continues in the same report. | Keeps a history without testing receipts twice. |
 | D-47 | A receipt number counts only if it has a label. Discounts of zero are dropped, and a quantity with decimals but no unit is flagged unless the amounts prove it right. | These were the mistakes in the first test on real receipts. |
+| D-48 | gpt-4.1-mini is the default model for the pilot. | It answers without thinking first. Qwen3.8-27B thinks, the provider offers no setting to stop that, and it used up the daily token limit. |
 
 ## Proposed
 
@@ -105,7 +106,6 @@ Related documents:
 | P-07 | Repair results also count correct values that the agent made wrong. | Shows the agent's harm as well as its benefit. |
 | P-08 | A page counts as a scan only if it holds a picture and has fewer than 50 characters. | A nearly empty last page of a text PDF does not need OCR. |
 | P-09 | Scans are scored against the full correct values, even where the photo cuts a value off. | Keeps the scoring simple. The report also shows how many receipts with mistakes were not flagged. |
-| P-10 | gpt-4.1-mini is the default model for the pilot. | It answers without thinking first. Qwen3.8-27B thinks, the provider offers no setting to stop that, and it used up the daily token limit. |
 | P-11 | Check V-9 also fails when a receipt line has no line total. | In the first full test, lines without an amount were not flagged. |
 | P-12 | The seller is the shop name, not the company behind it, when both are printed. | It is the name users recognise. |
 | P-13 | Code joins a row such as "1 Kg x 2.20" with the product above it. | The model sometimes returns it as a separate product. |
