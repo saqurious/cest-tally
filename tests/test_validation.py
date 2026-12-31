@@ -58,6 +58,15 @@ def test_each_check_fails(check_id, change):
     assert status(doc)[check_id] == "failed"
 
 
+def test_odd_quantity_fails_when_nothing_proves_it():
+    doc = receipt()
+    doc.line_items[0].quantity.printed = "1,09"
+    doc.line_items[0].unit_price.printed = None
+    assert status(doc)["V-1"] == "failed"
+    doc.line_items[0].quantity.printed = "2"
+    assert status(doc)["V-1"] == "passed"
+
+
 def test_missing_line_total_fails():
     doc = receipt()
     doc.line_items[1].line_total.printed = None

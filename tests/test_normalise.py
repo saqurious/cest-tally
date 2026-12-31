@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from cest_tally.models.schema import Amount, Document, LineItem, Source
+from cest_tally.models.schema import Adjustment, Amount, Document, LineItem, Source
 from cest_tally.rules.normalise import (
     normalise,
     parse_amount,
@@ -64,6 +64,13 @@ def test_quantities_and_rates():
 ])
 def test_dates(printed, expected):
     assert parse_date(printed) == expected
+
+
+def test_discount_of_zero_is_dropped():
+    doc = Document(adjustments=[
+        Adjustment(amount=Amount(printed="€ 0")), Adjustment(amount=Amount(printed="-0,50")),
+    ])
+    assert [a.amount.printed for a in normalise(doc).adjustments] == ["-0,50"]
 
 
 def test_normalise_flags_unreadable_and_keeps_user_values():

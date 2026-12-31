@@ -118,7 +118,7 @@ These checks are fixed calculations, not model judgements. The pilot runs the se
 
 | ID | Check | Applies to |
 | --- | --- | --- |
-| V-1 | Quantity × unit price equals the line total | Both |
+| V-1 | Quantity × unit price equals the line total. Without a unit price, a quantity with decimals must have a unit such as kg | Both |
 | V-2 | Line totals plus adjustments equal the total to pay, VAT included | Receipts |
 | V-3 | Line totals plus adjustments equal the subtotal, VAT excluded | Invoices |
 | V-4 | Taxable amount × rate equals the VAT amount, for each rate | Both |
@@ -177,13 +177,13 @@ Each extracted field is compared with the known correct answer. Accuracy targets
 | --- | --- |
 | Dates, amounts, VAT, currency | It matches exactly after formatting |
 | Document number, IBAN, payment reference | It matches exactly, ignoring spaces |
-| Seller | It is at least 90% similar, ignoring capitals |
-| Line item | Quantity and line total match, and the description is at least 80% similar |
+| Seller | It is at least 90% similar, or one name contains the other, ignoring capitals |
+| Line item | Quantity, unit price and line total match, and the description is at least 80% similar |
 | Field not on the document | It is left blank |
 
 Three error types are counted separately: **wrong** (a different value), **missed** (blank but on the document) and **invented** (filled but not on the document). Extra and missing line items count as errors.
 
-Each report records the model, OCR engine, instruction version and test date, so two runs can be compared fairly.
+Each run saves its own report, with the date and time in the file name. A run that stops at a usage limit continues in the same report. Each report records the model, instruction version and test date, so two runs can be compared fairly.
 
 ## Quality requirements
 

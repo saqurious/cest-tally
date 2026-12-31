@@ -104,6 +104,8 @@ def normalise(doc: Document) -> Document:
     for adjustment in doc.adjustments:
         _convert(adjustment.description, str.strip)
         _convert(adjustment.amount, parse_amount)
+    # Some tills print a discount of 0, which changes nothing
+    doc.adjustments = [a for a in doc.adjustments if a.amount.value != 0]
     for vat in doc.vat_lines:
         _convert(vat.rate, parse_rate)
         _convert(vat.taxable_amount, parse_amount)

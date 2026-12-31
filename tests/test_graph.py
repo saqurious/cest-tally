@@ -77,6 +77,23 @@ def test_model_gets_numbered_rows():
     assert model.prompts[0].startswith("1: Buurtmarkt Linde\n2: ")
 
 
+def test_split_products_are_joined_and_repeated_ones_are_kept():
+    reply = json.dumps({"document_type": "receipt", "line_items": [
+        {"description": "BIG ONIONS"},
+        {"description": "1Kg× 2.20", "quantity": "1Kg", "unit_price": "2.20", "line_total": "2.20"},
+        {"description": "GREEN LEMON", "quantity": "3", "line_total": "1.50"},
+        {"description": "Gingembre"},
+        {"description": "Gingembre", "quantity": "0.08 Kg", "line_total": "0.55"},
+        {"description": "TOMATES", "quantity": "1", "line_total": "2.00"},
+        {"description": "TOMATES", "quantity": "1", "line_total": "2.00"},
+    ]})
+    items = run(FakeModel(reply))["document"].line_items
+    assert [(i.description.printed, i.quantity.printed, i.line_total.printed) for i in items] == [
+        ("BIG ONIONS", "1Kg", "2.20"), ("GREEN LEMON", "3", "1.50"),
+        ("Gingembre", "0.08 Kg", "0.55"), ("TOMATES", "1", "2.00"), ("TOMATES", "1", "2.00"),
+    ]
+
+
 def test_bad_reply_is_asked_again_once():
     expected, _ = build("nl", 1)
     assert "document" in run(FakeModel("not json", as_reply(expected)))

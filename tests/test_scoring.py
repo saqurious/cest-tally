@@ -21,11 +21,22 @@ def test_wrong_missed_and_invented_values():
     }
 
 
+def test_wrong_unit_price_counts():
+    assert outcomes(lambda d: setattr(d.line_items[0].unit_price, "printed", "9,99")) == {
+        ("line_items", "wrong"): 1
+    }
+
+
 def test_missing_and_extra_lines_count():
     assert outcomes(lambda d: d.line_items.pop()) == {("line_items", "missed"): 1}
     assert outcomes(lambda d: d.adjustments.append(d.adjustments[0].model_copy(deep=True))) == {
         ("adjustments", "invented"): 1
     }
+
+
+def test_shorter_shop_name_is_accepted():
+    assert not outcomes(lambda d: setattr(d.seller, "printed", "BUURTMARKT"))
+    assert outcomes(lambda d: setattr(d.seller, "printed", "Markt")) == {("seller", "wrong"): 1}
 
 
 def test_small_description_differences_are_accepted():

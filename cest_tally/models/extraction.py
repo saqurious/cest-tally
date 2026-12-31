@@ -1,4 +1,5 @@
 """Ask the model to copy the printed values, and turn its reply into a Document."""
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -6,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from cest_tally.models.connector import LLMClient, Reply
 from cest_tally.models.schema import Adjustment, Document, LineItem, Location, Value, VatLine
 
-PROMPT_VERSION = "3"
+PROMPT_VERSION = "6"
 
 SYSTEM_PROMPT = """You copy data from till receipts written in Dutch, French or English.
 The user message holds the text of one document. Each line starts with its row number.
@@ -37,11 +38,14 @@ General rules
 
 Fields
 - document_type: "receipt" for a shop's till receipt, "other" for anything else.
-- seller: the shop's name only, without its address.
+- seller: the shop's name only, without its address. If a company name such as "JANSSENS SA" is
+  printed beside a shop name, use the shop name.
 - document_date: the purchase date, with its weekday or time if printed beside it. Not the end
   date of a voucher.
-- document_number: the receipt or ticket number, without its label. Never a card, terminal,
-  customer or loyalty number.
+- document_number: the receipt or ticket number, without its label. Use it only if a label or
+  column heading such as "Ticket", "Kassaticket", "Receipt", "N°" or "#" belongs to it. A number
+  without such a label is not a receipt number, so use null. Never a card, terminal, cashier,
+  shop, customer or loyalty number.
 - currency: the code or symbol printed with the total.
 - line_items: every product, in printed order. Copy the full description, without VAT letters
   or article numbers. Leave VAT letters out of the amounts too. A pack size inside the name,
@@ -54,7 +58,10 @@ Fields
 - line_total: the amount at the end of the product's row. When a product has only one amount,
   it is the line_total, never the unit_price.
 - A row such as "2 x 3,99" under a product is not a product itself. It gives the quantity and
-  unit_price of the product above it.
+  unit_price of the product above it. If the amount is printed on that row, it is the line_total.
+- Some receipts print the quantity before the name. In "3 CITRON VERT   1,50" the quantity is
+  "3" and the description "CITRON VERT". This is so when the other product rows also start with
+  a number.
 - adjustments: discounts, deposits and rounding that change this total, each on its own row.
   Leave out savings that are already deducted ("déjà déduit", "reeds verrekend"), vouchers for
   a next purchase and loyalty points.
@@ -135,6 +142,9 @@ class Extraction(_Reply):
     payment_reference: Field | None = None
 
 
+# "0,482 kg x 2,49" describes the product above it and is never a product name
+QUANTITY_ROW = re.compile(r"[\d.,]+\s*(kg)?\s*[x×*]\s*[\d.,]+", re.IGNORECASE)
+
 SINGLE_FIELDS = (
     "seller", "document_date", "document_number", "currency", "subtotal", "total_vat", "total",
     "iban", "payment_reference",
@@ -163,6 +173,29 @@ def extract_document(pages: list[list[str]], client: LLMClient) -> tuple[Documen
     return _to_document(extraction, places), replies
 
 
+def _amounts(item: Item) -> dict[str, str]:
+    return item.model_dump(include={"quantity", "unit_price", "line_total"}, exclude_none=True)
+
+
+def _join_split_items(items: list[Item]) -> list[Item]:
+    """Join a product that the model returned in two parts.
+
+    The second part is either its quantity row, or the same name again with one of the two empty.
+    """
+    joined: list[Item] = []
+    for item in items:
+        last = joined[-1] if joined else None
+        is_quantity_row = QUANTITY_ROW.fullmatch((item.description or "").strip())
+        if last and (
+            (is_quantity_row and last.line_total is None)
+            or (item.description == last.description and not (_amounts(item) and _amounts(last)))
+        ):
+            joined[-1] = last.model_copy(update=_amounts(item))
+        else:
+            joined.append(item)
+    return joined
+
+
 def _to_document(extraction: Extraction, places: list[Location]) -> Document:
     def value(text: str | None, row: int | None) -> Value:
         known = text and row and 1 <= row <= len(places)
@@ -175,7 +208,7 @@ def _to_document(extraction: Extraction, places: list[Location]) -> Document:
     return Document(
         document_type=extraction.document_type,
         language=extraction.language,
-        line_items=[LineItem(**values(line)) for line in extraction.line_items],
+        line_items=[LineItem(**values(line)) for line in _join_split_items(extraction.line_items)],
         adjustments=[Adjustment(**values(line)) for line in extraction.adjustments],
         vat_lines=[VatLine(**values(line)) for line in extraction.vat_lines],
         **{name: value(field.text, field.row) for name, field in single.items()},

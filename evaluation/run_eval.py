@@ -1,7 +1,7 @@
 """Run a set of receipts through the workflow, score them and save a report.
 
-There is one report per model and prompt version. Receipts already in it are not run again,
-so a run that stops at a usage limit can be continued later.
+Each run saves its own report, named after the time it started. A run that stopped at a usage
+limit is continued in the same report. Receipts named in the command get a separate report.
 
 All synthetic receipts:  uv run python -m evaluation.run_eval
 Only some:               uv run python -m evaluation.run_eval nl-01 fr-01 en-01
@@ -103,16 +103,22 @@ def main() -> None:
     folder, reports = SETS[set_name]
     settings = get_settings()
     model = settings.llm_model.split("/")[-1]
-    report = reports / f"{set_name}-{model}-prompt{PROMPT_VERSION}.json"
-    done = {}
-    if report.exists():
-        done = {d["name"]: d for d in json.loads(report.read_text("utf-8"))["documents"]}
-
     all_paths = sorted(
         path for path in folder.glob("*")
         if path.suffix != ".json" and answers_for(path).exists()
     )
-    todo = [p for p in all_paths if p.stem not in done and (not names or p.stem in names)]
+    prefix = f"{set_name}-{model}-prompt{PROMPT_VERSION}"
+    report = reports / f"{prefix}-{datetime.now():%Y-%m-%d-%H%M}{'-selected' if names else ''}.json"
+    done = {}
+    earlier = sorted(reports.glob(f"{prefix}-????-??-??-????.json"))
+    if names:
+        all_paths = [p for p in all_paths if p.stem in names]
+    elif earlier:
+        latest = json.loads(earlier[-1].read_text("utf-8"))
+        if len(latest["documents"]) < latest["receipts"]:
+            report = earlier[-1]
+            done = {d["name"]: d for d in latest["documents"]}
+    todo = [p for p in all_paths if p.stem not in done]
     print(f"{len(done)} receipts already done, {len(todo)} to go")
 
     graph, limit_reached = build_graph(), False
@@ -139,12 +145,13 @@ def main() -> None:
         "model": settings.llm_model,
         "extra_body": settings.llm_extra_body,
         "prompt_version": PROMPT_VERSION,
+        "receipts": len(all_paths),
         "summary": summary,
         "documents": documents,
     }, indent=2, ensure_ascii=False), "utf-8")
     print(f"\n{len(documents)} of {len(all_paths)} receipts in {report}")
     if len(documents) < len(all_paths):
-        print("Run the same command again to continue with the rest.")
+        print("Run the same command again to try the rest.")
 
 
 if __name__ == "__main__":

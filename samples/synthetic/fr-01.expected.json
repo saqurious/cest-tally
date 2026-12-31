@@ -5,7 +5,7 @@
     "printed": "Au Panier Vert"
   },
   "document_date": {
-    "printed": "03-02-26"
+    "printed": "14-11-26"
   },
   "currency": {
     "printed": "EUR"
@@ -21,9 +21,6 @@
       "quantity": {
         "printed": "6"
       },
-      "unit_price": {
-        "printed": "1,35"
-      },
       "line_total": {
         "printed": "8,10"
       }
@@ -34,9 +31,6 @@
       },
       "quantity": {
         "printed": "2"
-      },
-      "unit_price": {
-        "printed": "2,60"
       },
       "line_total": {
         "printed": "5,20"
@@ -49,9 +43,6 @@
       "quantity": {
         "printed": "2"
       },
-      "unit_price": {
-        "printed": "1,29"
-      },
       "line_total": {
         "printed": "2,58"
       }
@@ -62,9 +53,6 @@
       },
       "quantity": {
         "printed": "2"
-      },
-      "unit_price": {
-        "printed": "7,90"
       },
       "line_total": {
         "printed": "15,80"
@@ -77,11 +65,22 @@
       "quantity": {
         "printed": "6"
       },
-      "unit_price": {
-        "printed": "2,05"
-      },
       "line_total": {
         "printed": "12,30"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananes"
+      },
+      "quantity": {
+        "printed": "1,424 kg"
+      },
+      "unit_price": {
+        "printed": "1,99"
+      },
+      "line_total": {
+        "printed": "2,83"
       }
     }
   ],
@@ -91,10 +90,10 @@
         "printed": "5,5%"
       },
       "taxable_amount": {
-        "printed": "30,03"
+        "printed": "32,71"
       },
       "vat_amount": {
-        "printed": "1,65"
+        "printed": "1,80"
       }
     },
     {
@@ -110,12 +109,12 @@
     }
   ],
   "subtotal": {
-    "printed": "40,28"
+    "printed": "42,96"
   },
   "total_vat": {
-    "printed": "3,70"
+    "printed": "3,85"
   },
   "total": {
-    "printed": "43,98"
+    "printed": "46,81"
   }
 }

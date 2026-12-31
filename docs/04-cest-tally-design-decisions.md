@@ -88,8 +88,10 @@ Related documents:
 | D-41 | The subtotal field excludes VAT. A till subtotal that includes VAT is left out. | Otherwise check V-5 would add VAT twice and flag correct receipts. |
 | D-42 | The pilot exports the full result as JSON and the line items as CSV. | CSV opens in a spreadsheet, and the UI code already exports line items this way. |
 | D-43 | The interface uses the ivory, taupe and forest green theme, the shield logo, and Source Serif 4 for the product name. | Chosen for now. The font file is stored in the repo, so it works offline and contacts no outside service. |
-| D-44 | The 30 synthetic receipts use four layouts, and 12 of them carry clutter such as adverts, loyalty points and vouchers. | Real receipts contain text that must not end up in the result. |
+| D-44 | The 30 synthetic receipts use five layouts, including one with the quantity before the name, and 12 of them carry clutter such as adverts, loyalty points and vouchers. | Real receipts contain text that must not end up in the result. |
 | D-45 | Some real Colruyt receipts are tested as a pair: the PDF and a scan of the same purchase. | The PDF gives the correct answers, and the difference in score shows what OCR costs. |
+| D-46 | Each test run saves its own report, named after the date and time it started. A stopped run continues in the same report. | Keeps a history without testing receipts twice. |
+| D-47 | A receipt number counts only if it has a label. Discounts of zero are dropped, and a quantity with decimals but no unit is flagged unless the amounts prove it right. | These were the mistakes in the first test on real receipts. |
 
 ## Proposed
 
@@ -105,6 +107,8 @@ Related documents:
 | P-09 | Scans are scored against the full correct values, even where the photo cuts a value off. | Keeps the scoring simple. The report also shows how many receipts with mistakes were not flagged. |
 | P-10 | gpt-4.1-mini is the default model for the pilot. | It answers without thinking first. Qwen3.8-27B thinks, the provider offers no setting to stop that, and it used up the daily token limit. |
 | P-11 | Check V-9 also fails when a receipt line has no line total. | In the first full test, lines without an amount were not flagged. |
+| P-12 | The seller is the shop name, not the company behind it, when both are printed. | It is the name users recognise. |
+| P-13 | Code joins a row such as "1 Kg x 2.20" with the product above it. | The model sometimes returns it as a separate product. |
 
 ## Left for later versions
 

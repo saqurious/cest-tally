@@ -28,7 +28,13 @@ def check_line_totals(doc: Document) -> CheckResult:
     ran, fields, reasons = False, [], []
     for i, item in enumerate(doc.line_items):
         quantity, price, total = item.quantity.value, item.unit_price.value, item.line_total.value
+        # Only weighed products have a quantity with decimals, unless the amounts prove it right
+        is_odd = quantity is not None and item.unit is None and quantity % 1 != 0
         if None in (quantity, price, total):
+            if is_odd:
+                ran = True
+                fields.append(f"line_items[{i}].quantity")
+                reasons.append(f"Line {i + 1}: a quantity of {quantity} is unlikely")
             continue
         ran = True
         if _differs(quantity * price, total):

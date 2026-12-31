@@ -115,7 +115,7 @@ WEIGHED = {
 }
 # What each of a language's ten receipts looks like and tests
 VARIANTS = [
-    {"layout": "under"},
+    {"layout": "leading", "weighed": 1},
     {"layout": "express", "weighed": 2},
     {"layout": "under", "discount": True, "weighed": 1, "clutter": True},
     {"layout": "columns", "deposit": True},
@@ -161,13 +161,14 @@ def build(language: str, number: int) -> tuple[Document, dict]:
         total = money(Decimal(quantity.split()[0]) * price)
         gross[rate] += total
         # A till roll prints no quantity or price for a single item
-        hidden = options["layout"] == "under" and quantity == "1"
+        no_quantity = options["layout"] == "under" and quantity == "1"
+        no_price = no_quantity or (options["layout"] == "leading" and "kg" not in quantity)
         if options["layout"] == "express":
             name = shorten(name)
         items.append(LineItem(
             description=printed(name),
-            quantity=Value() if hidden else printed(quantity.replace(".", mark)),
-            unit_price=Value() if hidden else printed(price),
+            quantity=Value() if no_quantity else printed(quantity.replace(".", mark)),
+            unit_price=Value() if no_price else printed(price),
             line_total=printed(total),
         ))
         item_letters.append(letters[rate])
@@ -308,7 +309,7 @@ def draw_express(path: Path, doc: Document, page: dict) -> None:
 
 
 def draw_roll(path: Path, doc: Document, page: dict) -> None:
-    """A narrow till roll, with prices below the items or in columns."""
+    """A narrow till roll: prices below the items, in columns, or the quantity before the name."""
     words, width = page["words"], 42
     columns = page["layout"] == "columns"
     lines: list[tuple[str, bool]] = []
@@ -338,6 +339,12 @@ def draw_roll(path: Path, doc: Document, page: dict) -> None:
             quantity = item.quantity.printed.replace(" kg", "kg")
             put(f"{item.description.printed:<21}{quantity:>7}{item.unit_price.printed:>6}"
                 f"{item.line_total.printed:>8}")
+        elif page["layout"] == "leading":
+            if item.unit_price.printed:
+                put(f"   {item.description.printed}")
+                pair(f"   {item.quantity.printed} x {item.unit_price.printed}", item.line_total.printed)
+            else:
+                pair(f"{item.quantity.printed:>2} {item.description.printed}", item.line_total.printed)
         else:
             pair(item.description.printed, f"{item.line_total.printed} {letter}")
             if item.quantity.printed:
@@ -451,7 +458,7 @@ def main() -> None:
             path = OUT / f"{language}-{number:02}.pdf"
             DRAW.get(page["layout"], draw_roll)(path, doc, page)
             path.with_suffix(".expected.json").write_text(
-                doc.model_dump_json(indent=2, exclude_defaults=True) + "\n", "utf-8"
+                doc.model_dump_json(indent=2, exclude_defaults=True) + "\n", "utf-8", newline="\n"
             )
     print(f"{len(PRODUCTS) * len(VARIANTS)} receipts written to {OUT}")
 

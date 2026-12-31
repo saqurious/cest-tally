@@ -5,13 +5,13 @@
     "printed": "Buurtmarkt Linde"
   },
   "document_date": {
-    "printed": "31-07-26"
+    "printed": "25/10/2026 12:20"
   },
   "currency": {
     "printed": "EUR"
   },
   "document_number": {
-    "printed": "075137"
+    "printed": "026124"
   },
   "line_items": [
     {
@@ -20,9 +20,6 @@
       },
       "quantity": {
         "printed": "2"
-      },
-      "unit_price": {
-        "printed": "5,49"
       },
       "line_total": {
         "printed": "10,98"
@@ -35,9 +32,6 @@
       "quantity": {
         "printed": "6"
       },
-      "unit_price": {
-        "printed": "1,19"
-      },
       "line_total": {
         "printed": "7,14"
       }
@@ -46,8 +40,25 @@
       "description": {
         "printed": "Afwasmiddel 500ml"
       },
+      "quantity": {
+        "printed": "1"
+      },
       "line_total": {
         "printed": "1,99"
+      }
+    },
+    {
+      "description": {
+        "printed": "Tomaten"
+      },
+      "quantity": {
+        "printed": "0,614 kg"
+      },
+      "unit_price": {
+        "printed": "2,89"
+      },
+      "line_total": {
+        "printed": "1,77"
       }
     }
   ],
@@ -57,10 +68,10 @@
         "printed": "9%"
       },
       "taxable_amount": {
-        "printed": "16,62"
+        "printed": "18,25"
       },
       "vat_amount": {
-        "printed": "1,50"
+        "printed": "1,64"
       }
     },
     {
@@ -76,12 +87,12 @@
     }
   ],
   "subtotal": {
-    "printed": "18,26"
+    "printed": "19,89"
   },
   "total_vat": {
-    "printed": "1,85"
+    "printed": "1,99"
   },
   "total": {
-    "printed": "20,11"
+    "printed": "21,88"
   }
 }

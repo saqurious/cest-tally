@@ -30,9 +30,15 @@ def _similar(a: str, b: str, minimum: int) -> bool:
     return fuzz.ratio(a.casefold(), b.casefold()) >= minimum
 
 
+def _contains(a: str, b: str) -> bool:
+    """'Colruyt' and 'Colruyt Food Retail S.A.' are the same seller."""
+    shorter, longer = sorted((a.casefold().split(), b.casefold().split()), key=len)
+    return any(longer[i:i + len(shorter)] == shorter for i in range(len(longer)))
+
+
 def _same(name: str, expected, actual) -> bool:
     if name == "seller":
-        return _similar(expected, actual, SELLER_MIN_SIMILARITY)
+        return _similar(expected, actual, SELLER_MIN_SIMILARITY) or _contains(expected, actual)
     if isinstance(expected, str):
         return re.sub(r"\s", "", expected) == re.sub(r"\s", "", actual)
     return expected == actual
@@ -84,7 +90,7 @@ def score(expected: Document, actual: Document) -> list[Score]:
     scores += _compare_lines("Totals and VAT", "vat_lines", expected.vat_lines, actual.vat_lines,
                              "rate", ("taxable_amount", "vat_amount"))
     scores += _compare_lines("Line items", "line_items", expected.line_items, actual.line_items,
-                             "description", ("quantity", "line_total"))
+                             "description", ("quantity", "unit_price", "line_total"))
     scores += _compare_lines("Line items", "adjustments", expected.adjustments, actual.adjustments,
                              "description", ("amount",))
     return scores

@@ -5,13 +5,13 @@
     "printed": "The Corner Pantry"
   },
   "document_date": {
-    "printed": "13-03-26"
+    "printed": "21-11-26"
   },
   "currency": {
     "printed": "EUR"
   },
   "document_number": {
-    "printed": "023127"
+    "printed": "031399"
   },
   "line_items": [
     {
@@ -20,9 +20,6 @@
       },
       "quantity": {
         "printed": "6"
-      },
-      "unit_price": {
-        "printed": "1.25"
       },
       "line_total": {
         "printed": "7.50"
@@ -35,9 +32,6 @@
       "quantity": {
         "printed": "2"
       },
-      "unit_price": {
-        "printed": "2.95"
-      },
       "line_total": {
         "printed": "5.90"
       }
@@ -45,6 +39,9 @@
     {
       "description": {
         "printed": "Olive oil 500ml"
+      },
+      "quantity": {
+        "printed": "1"
       },
       "line_total": {
         "printed": "7.75"
@@ -57,9 +54,6 @@
       "quantity": {
         "printed": "2"
       },
-      "unit_price": {
-        "printed": "3.65"
-      },
       "line_total": {
         "printed": "7.30"
       }
@@ -71,11 +65,22 @@
       "quantity": {
         "printed": "2"
       },
-      "unit_price": {
-        "printed": "2.55"
-      },
       "line_total": {
         "printed": "5.10"
+      }
+    },
+    {
+      "description": {
+        "printed": "Bananas loose"
+      },
+      "quantity": {
+        "printed": "0.448 kg"
+      },
+      "unit_price": {
+        "printed": "1.75"
+      },
+      "line_total": {
+        "printed": "0.78"
       }
     }
   ],
@@ -85,7 +90,7 @@
         "printed": "0%"
       },
       "taxable_amount": {
-        "printed": "21.15"
+        "printed": "21.93"
       },
       "vat_amount": {
         "printed": "0.00"
@@ -104,12 +109,12 @@
     }
   ],
   "subtotal": {
-    "printed": "31.23"
+    "printed": "32.01"
   },
   "total_vat": {
     "printed": "2.32"
   },
   "total": {
-    "printed": "33.55"
+    "printed": "34.33"
   }
 }
