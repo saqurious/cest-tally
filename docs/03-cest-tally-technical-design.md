@@ -110,7 +110,7 @@ All model calls go through one connector. The API address, key and model name ar
 | Randomness | Temperature 0. Answers can still differ slightly between runs |
 | Thinking | A model that answers directly is preferred. Provider options, such as switching thinking off, can be set in .env |
 | Slow or failed calls | 60-second limit and two retries with a short wait |
-| Cost | Calculated from tokens and a price list in the settings |
+| Cost | Calculated from tokens and the price list in `cest_tally/models/settings.py` |
 
 The instructions tell the model to copy, not calculate, and to leave missing fields blank. Document text is clearly marked as data, so text on a receipt cannot act as an instruction. Each version of the instructions has a number, which is saved with every test result.
 
@@ -170,6 +170,15 @@ Text from documents is never inserted into the page as raw HTML. Two pages use S
 ### Accuracy report
 
 This page only displays saved test reports. It does not start test runs, which could be slow and costly.
+
+| Part of the page | Behaviour |
+| --- | --- |
+| Test set and test run | Shows the newest run first. Reports from before 31 December 2026, 16:25 have another format and are not listed |
+| Targets | A chart for PDFs and one for scans, with the target marked |
+| Repair agent | The same receipts before and after repair, with mistakes fixed, made and hidden |
+| Models compared | Uses only receipts that every model has read with the same instructions, before repair |
+| Cost | Tokens times the list price of the model’s maker, for 1,000 receipts |
+| Mistakes | The expected and the read value. On real receipts these are private, so the app is reachable only from the user’s own computer |
 
 ## Accuracy testing
 

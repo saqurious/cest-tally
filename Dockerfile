@@ -15,10 +15,10 @@ COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY cest_tally ./cest_tally
+COPY evaluation ./evaluation
 RUN uv sync --locked --no-dev
 
 COPY app ./app
-COPY evaluation ./evaluation
 COPY samples ./samples
 COPY .streamlit ./.streamlit
 

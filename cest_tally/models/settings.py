@@ -2,6 +2,14 @@
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# List prices in US dollars per million input and output tokens, checked on 1 January 2027.
+# GPT: OpenAI. Qwen: Alibaba Cloud. The provider in use may charge something else.
+PRICES = {
+    "gpt-4.1-mini": (0.40, 1.60),
+    "gpt-4.1-nano": (0.10, 0.40),
+    "Qwen3.8-27B": (0.45, 3.20),
+}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

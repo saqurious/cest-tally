@@ -3,7 +3,7 @@ services:
     build: .
     image: cest-tally:dev
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     env_file:
       - .env
     environment:

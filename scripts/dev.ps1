@@ -16,7 +16,7 @@ switch ($Task) {
     'check'  { uv run python -m cest_tally.models.connector }
     'test'   { uv run pytest }
     'lint'   { uv run ruff check . }
-    'run'    { uv run streamlit run app/main.py }
+    'run'    { uv run streamlit run app/main.py --server.address=localhost }
     'eval'   { uv run python -m evaluation.run_eval }
     'docker' { docker compose up --build }
 }

@@ -5,6 +5,7 @@ the document, and leaves it to the checks whether the result is better.
 """
 import io
 import re
+import time
 from dataclasses import dataclass
 from typing import Literal
 
@@ -97,6 +98,7 @@ class Attempt:
     target: str
     row: int | None
     outcome: str
+    seconds: float = 0
 
 
 class Choice(ReplyForm):
@@ -141,6 +143,7 @@ def repair(state: dict, client: LLMClient) -> dict:
     attempts, replies = state.get("attempts", []), list(state.get("repair_replies", []))
     attempt = Attempt(state["failed_checks"], "none", "none", None, "no better")
     changes = {}
+    started = time.perf_counter()
     try:
         choice = _choose(state, client, replies)
         attempt.action, attempt.target, attempt.row = choice.action, choice.target, choice.row
@@ -156,6 +159,7 @@ def repair(state: dict, client: LLMClient) -> dict:
     except OpenAIError:
         attempt.outcome = "model call failed"
         changes["repair_stopped"] = True
+    attempt.seconds = round(time.perf_counter() - started, 1)
     return changes | {"attempts": [*attempts, attempt], "repair_replies": replies}
 
 

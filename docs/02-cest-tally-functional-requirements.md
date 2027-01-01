@@ -147,7 +147,10 @@ The interface has two pages and is in English for the pilot.
 
 **Accuracy report**
 
-- See the latest scores by field group, language, document type and quality.
+- Choose a test set and a test run. Real and synthetic receipts are never mixed.
+- See the scores by field group, language and quality, and compared with the targets.
+- See accuracy, cost and time with and without the repair agent.
+- See every mistake and whether the receipt was flagged.
 - See the chart comparing models on accuracy and cost.
 - See the test date, the model and the number of documents behind each score.
 

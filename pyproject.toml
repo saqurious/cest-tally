@@ -30,7 +30,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["cest_tally*"]
+include = ["cest_tally*", "evaluation*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

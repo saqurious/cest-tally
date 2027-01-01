@@ -75,8 +75,11 @@ def mistakes(scores: list[dict]) -> Counter:
                    for s in scores if s["outcome"] != "correct")
 
 
-def print_repairs(documents: list[dict]) -> None:
-    """What the repair agent changed, for better and for worse."""
+def repair_effect(documents: list[dict]) -> tuple[int, int, int, int]:
+    """Receipts the agent worked on, mistakes fixed, mistakes made, and mistakes now hidden.
+
+    Hidden means that a receipt still has mistakes but no longer fails a check.
+    """
     tried = [d for d in documents if d["attempts"]]
     fixed = broken = hidden = 0
     for document in tried:
@@ -85,8 +88,14 @@ def print_repairs(documents: list[dict]) -> None:
         fixed += (before - after).total()
         broken += (after - before).total()
         hidden += bool(after) and not document["failed_checks"]
-    tokens = sum(d["repair_input_tokens"] + d["repair_output_tokens"] for d in tried)
-    print(f"\nRepair agent, on {len(tried)} receipts: {fixed} mistakes fixed, {broken} made, "
+    return len(tried), fixed, broken, hidden
+
+
+def print_repairs(documents: list[dict]) -> None:
+    tried, fixed, broken, hidden = repair_effect(documents)
+    tokens = sum(d["repair_input_tokens"] + d["repair_output_tokens"]
+                 for d in documents if d["attempts"])
+    print(f"\nRepair agent, on {tried} receipts: {fixed} mistakes fixed, {broken} made, "
           f"{tokens} tokens. {hidden} receipts still have mistakes but are no longer flagged.")
     before = accuracy([d["before_repair"] for d in documents])
     print("Without the agent: " + ", ".join(f"{k} {v}" for k, v in before.items()))

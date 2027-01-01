@@ -116,6 +116,10 @@ Related documents:
 | P-18 | The agent is used in the pilot only if it fixes more values than it breaks and hides no mistakes. Otherwise it is switched off. | The comparison decides, not the plan. |
 | P-19 | A receipt that shows no VAT has no subtotal. This refines D-41. | The model sometimes made one up, and no check could catch it. |
 | P-20 | The line items table and the CSV show a calculated unit price (line total ÷ quantity) when none is printed, kept apart from the printed one. To be discussed again: a separate column, or one column with calculated values marked. | Helps compare prices. Filling the printed field instead would make check V-1 always pass. |
+| P-21 | Cost is shown at the list price of the model's maker, in US dollars. | The provider's own price per token is not known. |
+| P-22 | Models are compared only on receipts that all of them have read, with the same instructions and without repairs. | Anything else would not be a fair comparison. |
+| P-23 | The three Dutch receipts are used only for the final score. | They are the only real Dutch receipts, and the app has not been adjusted to them. |
+| P-24 | Fixed rules on the user's computer hide personal details, such as emails, phone numbers, card and loyalty numbers and labelled names, in the text before it goes to the model. This includes rows the repair agent reads again. Suggested as a "Should" for the pilot. To be discussed again soon. | Uploaded receipts now go to the model provider with these details in them. Rules reduce personal data but cannot promise to remove all of it. |
 
 ## Left for later versions
 
