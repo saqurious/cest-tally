@@ -8,7 +8,7 @@ C’est Tally is one Python application in one Docker container. A LangGraph wor
 
 ```mermaid
 flowchart TD
-    UI["Streamlit interface<br/>two pages"] --> W
+    UI["Streamlit interface<br/>three pages"] --> W
     T["Accuracy test command<br/>scores and saved reports"] --> W
     W["LangGraph workflow<br/>Intake, Read, Protect, Extract, Normalise, Validate, Repair, Finalise"]
     W --> O["OCR connector<br/>PaddleOCR models, run by RapidOCR"]
@@ -166,7 +166,17 @@ The existing Streamlit code provides the layout. Its fixed sample values are rep
 
 The current result is held in Streamlit’s session, so edits survive a page change. It is lost when the browser page is refreshed or the app stops.
 
-Text from documents is never inserted into the page as raw HTML. Two pages use Streamlit’s built-in navigation, and unfinished pages are not listed.
+Text from documents is never inserted into the page as raw HTML. Three pages use Streamlit’s built-in navigation, and unfinished pages are not listed.
+
+### Connection
+
+| Topic | Behaviour |
+| --- | --- |
+| Where it is kept | In memory for this session. Reloading the page brings back the settings in .env |
+| Test | One made-up receipt line. The new settings are used only if the amount is copied correctly |
+| Key | Never shown, logged or written to disk. The provider’s own error text is not shown either, because it can repeat part of the key |
+| New address | Needs its own key, so the key from .env never goes to another address. Only https is accepted, except for a model on the same computer |
+| Accuracy tests | Always use .env |
 
 ### Accuracy report
 
@@ -178,7 +188,7 @@ This page only displays saved test reports. It does not start test runs, which c
 | Targets | A chart for PDFs and one for scans, with the target marked |
 | Repair agent | The same receipts before and after repair, with mistakes fixed, made and hidden |
 | Models compared | Uses only receipts that every model has read with the same instructions, before repair |
-| Cost | Tokens times the list price of the model’s maker, for 1,000 receipts |
+| Cost | Tokens times a published list price, for 1,000 receipts |
 | Mistakes | The expected and the read value. On real receipts these are private, so the app is reachable only from the user’s own computer |
 
 ## Accuracy testing
@@ -197,7 +207,7 @@ One command runs a test set through the workflow, scores it and saves a report.
 
 | Run | Purpose |
 | --- | --- |
-| Three models, agent off, on 10 receipts | Compare models on accuracy and cost |
+| Three models, agent off, on 10 synthetic receipts and the real ones | Compare models on accuracy and cost |
 | Best model, agent on | Measure what the repair agent adds. One run scores each receipt before and after repair |
 | Best model, untouched real documents | Final score, run once at the end |
 
@@ -248,7 +258,7 @@ One image holds the app and RapidOCR with its built-in models, so nothing is dow
 
 | Setting | Where it is kept |
 | --- | --- |
-| API key, address and model name | .env file, never in code, image or Git |
+| API key, address and model name | .env file or the Connection page, never in code, image or Git |
 | Agent on or off | Settings file |
 | Limits for files, attempts, cost and time | Settings file |
 | Model prices | Settings file, with the date checked |

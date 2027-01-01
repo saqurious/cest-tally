@@ -14,16 +14,7 @@ C'est Tally reads a Dutch, French or English till receipt, checks the amounts, a
 
 You need Windows, a copy of the project folder, and an API key with its address and model name. The sample receipts also work without a key.
 
-**1. Add your settings (once).** Open PowerShell in the project folder:
-
-```powershell
-Copy-Item .env.example .env
-notepad .env
-```
-
-Fill in `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`, then save. Keep this file to yourself, and never share or commit it.
-
-**2. Start the app** in one of two ways.
+**1. Start the app** in one of two ways. Open PowerShell in the project folder first.
 
 | | With Docker | Without Docker |
 | --- | --- | --- |
@@ -31,9 +22,20 @@ Fill in `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`, then save. Keep this file
 | First time | Nothing extra, but the first start takes several minutes | `.\scripts\dev.ps1 setup` |
 | Start | `.\scripts\dev.ps1 docker` | `.\scripts\dev.ps1 run` |
 
-**3. Open http://localhost:8501** in your browser. Only your own computer can reach the app.
+**2. Open http://localhost:8501** in your browser. Only your own computer can reach the app.
 
-To stop it, press `Ctrl+C` in PowerShell. Use one way at a time, because both use the same address.
+**3. Connect a model.** Open **Connection** on the left, fill in the address, model name and API key, and press **Test and use**. The test sends one made-up receipt line. Your entries are forgotten when you reload or close the page.
+
+To avoid typing them each time, save them in a file instead:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Fill in `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`, save, and restart the app. Keep this file to yourself, and never share or commit it.
+
+To stop the app, press `Ctrl+C` in PowerShell. Use one way at a time, because both use the same address.
 
 ## Read a receipt
 
@@ -81,9 +83,9 @@ Differences of up to €0.05 are accepted as rounding. A check is skipped when t
 | What | Where it goes |
 | --- | --- |
 | The receipt file or photo | Stays on your computer |
-| The text of the receipt | Goes to the model provider set in `.env`, after personal details are hidden |
+| The text of the receipt | Goes to the model provider you connected, after personal details are hidden |
 | The result | Stays in memory until you open another receipt or close the page. Downloads are saved on your computer |
-| Your API key | Stays in `.env` on your computer, and is sent only to that provider |
+| Your API key | Stays in memory, or in `.env` if you saved it there. It is sent only to that provider |
 
 Before the text is sent, the app hides emails, phone numbers, card and loyalty numbers, names beside a label such as "Kassier", street addresses, and long numbers without a label. The page shows how many details were hidden.
 
@@ -106,7 +108,8 @@ The **Accuracy report** page shows how the app scored in the saved tests, includ
 | --- | --- |
 | "No readable text was found" | Take a clearer photo |
 | "This doesn't look like a till receipt" | Check that you uploaded a receipt, not an invoice or a payment slip |
-| "The model call failed" | Check the three `LLM_` settings in `.env` and your usage limit, then restart the app |
+| "No model is connected" | Fill in the Connection page, or open a sample |
+| "The model call failed" | Press Test and use on the Connection page to see the reason. It is often a usage limit |
 | "The model's answer could not be used" | Remove the file and upload it again |
 | "This PDF is damaged or locked" | Save the PDF again without a password, or upload a photo |
 | "The file is larger than 10 MB" or "more than 5 pages" | Upload a smaller file, or only the pages with the receipt |

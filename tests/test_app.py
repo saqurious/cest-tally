@@ -108,12 +108,12 @@ def test_accuracy_page_shows_the_effect_of_the_agent(open_accuracy):
 
 def test_models_are_compared_on_the_same_receipts_without_the_agent(open_accuracy):
     page = open_accuracy(
-        ("gpt-4.1-nano", [saved_document("nl-01", 4, 1)]),
+        ("Mistral-Small-3.2-24B-Instruct-2506", [saved_document("nl-01", 4, 1)]),
         ("gpt-4.1-mini", [saved_document("nl-01", 4, 3), saved_document("nl-02", 0, 0)]),
     )
     rows = page.dataframe[2].value.to_dict("records")
     assert [(r["Model"], r["Values correct"]) for r in rows] == [
-        ("gpt-4.1-nano", "25% (1 of 4)"), ("gpt-4.1-mini", "75% (3 of 4)")]
+        ("Mistral-Small-3.2-24B-Instruct-2506", "25% (1 of 4)"), ("gpt-4.1-mini", "75% (3 of 4)")]
 
 
 def test_changes_by_the_repair_agent_are_shown(app):

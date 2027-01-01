@@ -3,10 +3,12 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # List prices in US dollars per million input and output tokens, checked on 1 January 2027.
-# GPT: OpenAI. Qwen: Alibaba Cloud. The provider in use may charge something else.
+# GPT: OpenAI. Qwen: Alibaba Cloud, international. Mistral: DeepInfra, which hosts this model.
+# The provider in use may charge something else.
 PRICES = {
     "gpt-4.1-mini": (0.40, 1.60),
-    "gpt-4.1-nano": (0.10, 0.40),
+    "Mistral-Small-3.2-24B-Instruct-2506": (0.075, 0.20),
+    "Qwen3-Next-80B-A3B-Instruct": (0.15, 1.20),
     "Qwen3.8-27B": (0.45, 3.20),
 }
 

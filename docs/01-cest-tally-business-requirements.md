@@ -24,7 +24,7 @@ Version 1 reads one document at a time on the user’s own computer.
 | Till receipts | Supplier invoices (later version), contracts, bank statements and other documents |
 | Dutch, French and English, including documents that mix them | Other languages |
 | Text-based PDFs, scans and photos | Handwritten documents |
-| Two-page web interface, run locally: Verify & Audit and Accuracy report | Public demo, hosted cloud version and user accounts |
+| Web interface with three pages, run locally: Verify & Audit, Accuracy report and Connection | Public demo, hosted cloud version and user accounts |
 | Accuracy report with model comparison | Batch uploads, saved ledger, spending analytics and expense categories |
 | Export of results as JSON and line items as CSV | Links to accounting software |
 
@@ -39,7 +39,7 @@ Version 1 reads one document at a time on the user’s own computer.
 | BR-3 | Leave missing fields blank | Must | Missing-field tests are scored and reported |
 | BR-4 | Check that line items, VAT and totals add up | Must | A document with a wrong total is flagged |
 | BR-5 | Measure accuracy against known correct answers | Must | One command produces the full results table |
-| BR-6 | Compare three models on accuracy and cost | Must | The accuracy report shows the chart and explains the choice |
+| BR-6 | Compare three models on accuracy and cost | Must | The accuracy report shows the chart, and the README explains the choice |
 | BR-7 | Show the document beside its extracted data | Must | A user can upload a file and read the result |
 | BR-8 | Run with one Docker command | Must | A fresh copy of the repo starts on another machine |
 | BR-9 | Show saved sample results without an API key | Must | Samples open with no key set |
@@ -103,12 +103,26 @@ These figures come from only eight files: four PDFs and four scans, three of whi
 
 These are the same eight real files and all 30 synthetic receipts. The synthetic receipts scored 530 of 534 values: all Dutch values correct, one mistake in English and three in French. One synthetic and one real receipt had a mistake that was not flagged. On both sets together the repair agent fixed three mistakes and made none.
 
+**Model comparison, 1 January 2027**
+
+| Without the repair agent | gpt-4.1-mini | Qwen3-Next 80B | Mistral Small 3.2 |
+| --- | --- | --- | --- |
+| Real receipts (8 files): values correct | **92.3%** | 84.3% | 82.1% |
+| Real receipts with a mistake that was not flagged | **1 of 8** | 5 of 8 | 5 of 8 |
+| Synthetic receipts (10): values correct | 96.4% | **99.4%** | 96.5% |
+| Cost per 1,000 real receipts, at list prices | $2.83 | $2.26 | **$0.48** |
+| Average time per real receipt | **19 s** | 23 s | 43 s |
+
+gpt-4.1-mini stays the default. The other two often filled in values that are not on the receipt, such as a subtotal or a receipt number, and the checks could not catch most of those. The difference in cost is small: about 6 cents per 100 receipts between gpt-4.1-mini and Qwen.
+
+The comparison has limits. The sets are small, the real receipts are all French, and the instructions to the model were written while testing with gpt-4.1-mini on the same receipts. Qwen could do better with its own instructions.
+
 The results also report invented values, cost per 1,000 documents and time per document. Missing a target does not block the pilot, but the release notes must explain why.
 
 ## Constraints
 
 - **Technology:** Python, LangGraph to run the steps, text recognition (OCR) with RapidOCR followed by a language model, a Streamlit interface and one Docker container.
-- **Models to compare:** gpt-4.1-mini is the default, compared with gpt-4.1-nano and Qwen3.8-27B. The provider and model are set in a local .env file, so they can change without a code change.
+- **Model:** gpt-4.1-mini is the default, chosen after a comparison with Qwen3-Next 80B and Mistral Small 3.2. The provider and model are set in a local .env file or on the Connection page, so they can change without a code change.
 - **Privacy:** names, contact details, loyalty numbers, card details, payment references and barcodes are removed from real test documents. The pilot uses only these and synthetic documents. The app hides personal details in the text before it goes to the model provider, but fixed rules cannot find all of them. Customer documents will contain personal data, so customer launch needs an EU-hosted model provider, a data processing agreement and a deletion policy.
 - **Test documents:** real documents stay out of the code repository and its history.
 - **Secrets:** the API key and any private API address are never stored in the code, the Docker image or the repo.
@@ -121,7 +135,7 @@ Each day ends with something that works.
 1. **Dec 31, 2026, extraction (done):** agree the data structure, create the synthetic documents and build the fixed workflow for text-based PDFs. Done when one PDF per language gives correct results.
 2. **Jan 1, 2027, scans and scoring (mostly done on Dec 31):** add OCR, prepare the correct answers for the real documents and score both test sets. Done when the first accuracy figures exist. Still open: more real receipts, ideally Dutch, and a new full run on the synthetic set.
 3. **Jan 2, 2027, improvement:** fix the largest failures, build the repair agent and compare the models. Done when the accuracy report shows results with and without the agent.
-4. **Jan 3, 2027, internal pilot:** connect the two pages to real results, then finish the Docker setup, user guide and release notes. Done when a fresh copy runs with one command.
+4. **Jan 3, 2027, internal pilot:** connect the pages to real results, then finish the Docker setup, user guide and release notes. Done when a fresh copy runs with one command.
 
 The plan has no spare time, so all “Should” items are dropped first if work runs late. If line items from scans still score poorly by midday on day 3, they move to a later version.
 

@@ -191,8 +191,8 @@ m1.metric("Values correct", f"{percent(documents):.1f}%")
 m2.metric("Receipts without mistakes", f"{len(documents) - len(wrong(documents))} of {len(documents)}")
 m3.metric("Mistakes not flagged", f"{unflagged(documents)} receipts")
 m4.metric("Cost per 1,000 receipts", dollars(cost(documents, model)))
-st.caption(f"Average time per receipt: {average_time(documents)}. Cost uses the list price of the "
-           "model's maker, so your provider may charge something else.")
+st.caption(f"Average time per receipt: {average_time(documents)}. Cost uses published list "
+           "prices, so your provider may charge something else.")
 
 st.subheader("Compared with the targets")
 target_chart(documents)

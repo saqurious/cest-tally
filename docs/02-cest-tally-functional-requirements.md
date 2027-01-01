@@ -39,6 +39,7 @@ Every document follows the same fixed path until a check fails. The repair agent
 | FR-5 | Allow the OCR engine to be changed in the settings | Later version | BR-5 |
 | FR-30 | Hide personal details in the text before it goes to the model, also in rows that are read again: emails, phone numbers, card and loyalty numbers, labelled names, street addresses and unlabelled numbers of eight digits or more | Should | Privacy |
 | FR-31 | Show how many details were hidden, and let the protection be switched off in the settings | Should | Privacy |
+| FR-32 | Let the user enter the address, model name and API key in the app, test them, and use them until the page is closed | Should | BR-9 |
 
 ### Extraction
 
@@ -135,7 +136,7 @@ Passing every check does not prove a result is right. For example, a misread sel
 
 ## Screens
 
-The interface has two pages and is in English for the pilot.
+The interface has three pages and is in English for the pilot.
 
 **Verify & Audit**
 
@@ -157,7 +158,13 @@ The interface has two pages and is in English for the pilot.
 - See the chart comparing models on accuracy and cost.
 - See the test date, the model and the number of documents behind each score.
 
-Ledger, analytics and settings pages are left for later versions and do not appear in the sidebar.
+**Connection**
+
+- Enter the address, model name and API key, and test them with one made-up receipt line.
+- Use the new settings only if the test works. Otherwise see the reason in plain words.
+- Keep what was entered in memory only. A key that is set in .env is never shown.
+
+Ledger and analytics pages are left for later versions and do not appear in the sidebar.
 
 ## Error handling
 
@@ -172,7 +179,7 @@ A failure never shows a partial result as if it were complete.
 | Unsupported language | Warns the user and flags the whole result |
 | Model reply does not match the output structure | Asks the model once more, then reports a failure |
 | API unavailable or too slow | Retries twice, then shows an error and keeps the uploaded file on screen |
-| API key missing or refused | Offers the sample documents and explains how to set the key |
+| API key missing or refused | Points to the Connection page. The sample documents work without a key |
 | Repair agent reaches its limit | Keeps the best version so far and flags what still fails |
 
 ## Accuracy scoring
