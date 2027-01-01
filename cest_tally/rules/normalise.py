@@ -97,6 +97,8 @@ def normalise(doc: Document) -> Document:
     for item in doc.line_items:
         _convert(item.description, str.strip)
         if item.quantity.source != Source.USER:
+            if not re.search("[0-9a-z]", item.quantity.printed or "", re.IGNORECASE):
+                item.quantity = Value()  # a dash means no quantity. OCR can also read a 1 as "一"
             item.unit = parse_quantity(item.quantity.printed or "")[1]
         _convert(item.quantity, lambda s: parse_quantity(s)[0])
         _convert(item.unit_price, parse_unit_price)

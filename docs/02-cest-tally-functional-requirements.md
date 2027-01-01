@@ -107,7 +107,7 @@ Every document produces the same structure. A field that is not on the document 
 | Currency | Three-letter code | EUR when the document shows € |
 | Document number | Text | Keeps leading zeros |
 | Line items | List | Description, quantity, unit price and line total, in printed order |
-| Item quantity | Number and unit | Supports weights, such as 0.482 kg |
+| Item quantity | Number and unit | Supports weights, such as 0.482 kg. A dash counts as empty, and an empty quantity does not stop the user from confirming |
 | Adjustments | List | Discounts are negative; deposits and cash rounding are listed separately |
 | VAT lines | List | Rate, taxable amount and VAT amount, one line per rate |
 | Subtotal, total VAT, total to pay | Number, two decimals | As printed, never calculated by the model. The subtotal excludes VAT, so it is left out when it includes VAT or when the receipt shows no VAT |

@@ -79,7 +79,7 @@ Every extracted value keeps its history, so an error can be traced to the step t
 - When an amount has only one mark, two digits after it mean decimals and three digits mean thousands.
 - Weights and unit prices are the exception: 0,482 kg means 0.482, and a unit price of 0,981 means 0.981.
 - Dates are read as day, month, year. A date that is impossible in that order is flagged, not guessed.
-- An unreadable value keeps its printed form and is flagged.
+- An unreadable value keeps its printed form and is flagged. A dash in place of a quantity counts as no quantity.
 
 Pydantic defines and enforces the structure. The field list is in the functional requirements under Output data.
 

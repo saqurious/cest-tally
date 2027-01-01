@@ -96,6 +96,7 @@ Related documents:
 | D-49 | Work is tracked as GitHub issues on a project board. Issue titles and commit messages have the form `type: verb ...`, with the type feat, fix, test, docs or build. | An issue and its commit read the same. This document keeps the reasons, the issues keep the work. |
 | D-50 | Fixed rules on the user's computer hide emails, phone numbers, card and loyalty numbers, labelled names and postal addresses before text goes to the model. Long numbers without a label are hidden too. The app shows a short count, and a setting in `.env` can switch the protection off. Was P-24. | Uploaded receipts otherwise go to the model provider with these details in them. Rules reduce personal data but cannot promise to remove all of it. |
 | D-51 | The repair agent stays on for the pilot. It had to fix more values than it breaks and hide no mistakes. Was P-18. | On 8 real and 30 synthetic receipts it fixed three mistakes, made none and hid none. |
+| D-52 | A dash in place of a quantity counts as empty and does not block confirmation. | The line total was right, but the receipt could not be confirmed. |
 
 ## Proposed
 

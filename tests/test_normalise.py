@@ -97,3 +97,10 @@ def test_normalise_flags_unreadable_and_keeps_user_values():
     assert result.total.flag
     assert result.subtotal.value == Decimal("1.29")
     assert result.line_items[0].unit == "kg"
+
+
+@pytest.mark.parametrize("printed, flag", [("--", None), ("—", None), ("一", None), ("l", "Could not be read")])
+def test_dash_as_quantity_means_no_quantity(printed, flag):
+    doc = normalise(Document(line_items=[LineItem(quantity=Amount(printed=printed))]))
+    assert doc.line_items[0].quantity.value is None
+    assert doc.line_items[0].quantity.flag == flag
