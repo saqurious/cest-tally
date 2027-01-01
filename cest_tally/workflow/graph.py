@@ -89,7 +89,7 @@ def extract(state: State, client: LLMClient) -> dict:
     except OpenAIError as error:
         return {
             "rejection": f"The model call failed ({type(error).__name__}). "
-                         "Check .env and your usage limit.",
+                         "Check the connection and your usage limit.",
             "model_failed": True,
         }
     if document.document_type == "other":

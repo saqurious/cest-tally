@@ -8,7 +8,9 @@ from pathlib import Path
 
 import streamlit as st
 
+from cest_tally.models.connector import LLMClient
 from cest_tally.models.schema import Adjustment, Document, LineItem, Source, Value, VatLine
+from cest_tally.models.settings import Settings, get_settings
 from cest_tally.rules.normalise import (
     normalise,
     parse_amount,
@@ -56,6 +58,11 @@ TABLES = {
 }
 
 
+def connection() -> Settings:
+    """What the user entered on the Connection page, or else the settings in .env."""
+    return st.session_state.get("connection") or get_settings()
+
+
 def _open(doc: Document | None, file_name: str, file: bytes) -> None:
     st.session_state.update(file_name=file_name, file=file, rejection=None, hidden=0)
     _set_result(doc)
@@ -86,9 +93,14 @@ def open_upload() -> None:
 
 def read_upload() -> None:
     """Run the workflow on the uploaded file, showing the current step."""
+    settings = connection()
+    if not (settings.llm_api_key.get_secret_value() and settings.llm_base_url and settings.llm_model):
+        st.session_state.rejection = (
+            "No model is connected. Set it up on the Connection page, or open a sample.")
+        return
     with st.status("Checking the file…") as status:
         result = {}
-        steps = build_graph().stream(
+        steps = build_graph(LLMClient(settings)).stream(
             {"file": st.session_state.file, "file_name": st.session_state.file_name},
             stream_mode="updates",
         )

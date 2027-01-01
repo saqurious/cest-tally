@@ -50,12 +50,15 @@ class LLMClient:
             resp.usage.completion_tokens if resp.usage else 0,
         )
 
+    def check(self) -> Reply:
+        """Connection check. Sends one made-up line and no real document."""
+        return self.complete_json(
+            'Copy the values exactly as printed. Reply as JSON: {"description": "", "amount": ""}',
+            "HALFVOLLE MELK 1L    1,29",
+        )
+
 
 if __name__ == "__main__":
-    # Connection check. Sends one made-up line and no real document.
-    reply = LLMClient().complete_json(
-        'Copy the values exactly as printed. Reply as JSON: {"description": "", "amount": ""}',
-        "HALFVOLLE MELK 1L    1,29",
-    )
+    reply = LLMClient().check()
     print(reply.text)
     print(f"{reply.output_tokens} output tokens")

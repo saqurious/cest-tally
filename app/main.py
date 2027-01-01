@@ -99,6 +99,7 @@ st.markdown(
 pages = [
     st.Page("verify.py", title="Verify & Audit", default=True),
     st.Page("accuracy.py", title="Accuracy report"),
+    st.Page("connection.py", title="Connection"),
 ]
 current = st.navigation(pages, position="hidden")
 
