@@ -8,7 +8,8 @@ GAP = " " * 3  # between columns, see join_row
 
 # The app needs these, so the real value is put back into the model's reply
 NEEDED = {
-    "IBAN": re.compile(r"\b[A-Z]{2}\d{2} ?[A-Z0-9]{4}(?: ?\d{4}){1,6}(?: ?\d{1,3})?(?!\w)"),
+    # At least 15 characters, because a VAT number starts in the same way
+    "IBAN": re.compile(r"\b(?=(?:[A-Z0-9] ?){15})[A-Z]{2}\d{2} ?[A-Z0-9]{4}(?: ?\d{4}){1,6}(?: ?\d{1,3})?(?!\w)"),
     "REFERENCE": re.compile(r"(?:\+{3}|\*{3})\d{3}/\d{4}/\d{5}(?:\+{3}|\*{3})"),
 }
 
@@ -47,10 +48,11 @@ STREET = re.compile(
 )
 TOWN = re.compile(r"\b\d{3,5}(?: [A-Z]{2})? [A-ZÀ-Ý][\w'’-]+(?:[ -][A-ZÀ-Ý][\w'’-]+){0,2}")
 
+DAY, MONTH = r"(?:0?[1-9]|[12]\d|3[01])", r"(?:0?[1-9]|1[0-2])"
 # Long numbers are hidden, unless they belong to one of these
 KEEP = re.compile(
-    r"(?<![\d.,/-])(?<!\d )(?:0?[1-9]|[12]\d|3[01])[-/. ](?:0?[1-9]|1[0-2])[-/. ]"
-    r"(?:(?:19|20)\d{2}(?=\d{2}:|[^\d/-]|$)|\d{2}(?![\d/-]))(?! \d{2}\b(?!:))"  # date
+    rf"(?<![\d.,/-]){DAY}[-/.]{MONTH}[-/.](?:(?:19|20)\d{{2}}(?=\d{{2}}:|[^\d/-]|$)|\d{{2}}(?![\d/-]|\.\d))"  # date
+    rf"|(?<![\d.,/-])(?<!\d ){DAY} {MONTH} (?:19|20)\d{{2}}(?! ?\d{{2}}\b(?!:)|\d)"  # date with spaces
     r"|(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?!\d)"  # time
     r"|(?<![\d.,])\d+[.,]\d{1,3}(?!\d|[.,]\d)"  # amount or weight
     r"|\b(?:kassa)?(?:ticket|bon|receipt)(?:nummer| ?(?:nr|no|n°|number|numéro)\b\.?)?[ :#.]*\d[\d/-]*",
@@ -110,6 +112,7 @@ def _hide_long_numbers(row: str) -> tuple[str, int]:
 
 
 def put_back(text: str | None, needed: dict[str, str]) -> str | None:
+    """The real value for a mark such as [IBAN1]. Any other mark is no value at all."""
     for mark, value in needed.items():
         text = text and text.replace(mark, value)
-    return text
+    return None if text and re.fullmatch(r"\[[A-Z]+\d*\]", text) else text

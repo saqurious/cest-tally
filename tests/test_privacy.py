@@ -4,7 +4,7 @@ import pytest
 
 from cest_tally.reading.pdf import read_text_layer
 from cest_tally.reading.rows import rebuild_rows
-from cest_tally.rules.privacy import hide_details
+from cest_tally.rules.privacy import hide_details, put_back
 from cest_tally.workflow.graph import build_graph
 from tests.test_graph import SAMPLES, FakeModel
 
@@ -48,6 +48,7 @@ def test_detail_is_hidden(row, details):
     "1 234,56 19.88 4.57 103.98 12.50",
     "Mardi 15/09/2026 14:22:49",
     "17/11/202518:58",
+    "9225 06-12-2026 17:19",
     "15 12 2026",
     "Kassaticket 2026000123",
     "Ticket nr. 12345678",
@@ -57,6 +58,17 @@ def test_detail_is_hidden(row, details):
 ])
 def test_what_the_app_needs_stays(row):
     assert hide(row) == [row]
+
+
+def test_vat_number_is_not_taken_for_an_iban():
+    rows, _, needed = hide_details(["TVA BE0000000097", f"IBAN {IBAN}"])
+    assert rows == ["TVA BE[NUMBER]", "IBAN [IBAN1]"]
+    assert needed == {"[IBAN1]": IBAN}
+
+
+def test_mark_is_never_used_as_a_value():
+    assert put_back("[NUMBER]", {"[IBAN1]": IBAN}) is None
+    assert put_back("[IBAN1]", {"[IBAN1]": IBAN}) == IBAN
 
 
 def test_name_under_its_label_is_hidden():

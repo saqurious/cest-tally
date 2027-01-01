@@ -94,7 +94,7 @@ def extract(state: State, client: LLMClient) -> dict:
         }
     if document.document_type == "other":
         return {"rejection": "This doesn't look like a till receipt.", "replies": replies}
-    for field in (document.iban, document.payment_reference):
+    for field in (document.iban, document.payment_reference, document.document_number):
         field.printed = put_back(field.printed, state.get("needed_values", {}))
     return {"document": document, "replies": replies}
 
