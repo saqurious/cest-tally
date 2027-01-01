@@ -93,6 +93,7 @@ Related documents:
 | D-46 | Each test run saves its own report, named after the date and time it started. A stopped run continues in the same report. | Keeps a history without testing receipts twice. |
 | D-47 | A receipt number counts only if it has a label. Discounts of zero are dropped, and a quantity with decimals but no unit is flagged unless the amounts prove it right. | These were the mistakes in the first test on real receipts. |
 | D-48 | gpt-4.1-mini is the default model for the pilot. | It answers without thinking first. Qwen3.8-27B thinks, the provider offers no setting to stop that, and it used up the daily token limit. |
+| D-49 | Work is tracked as GitHub issues on a project board. Issue titles and commit messages have the form `type: verb ...`, with the type feat, fix, test, docs or build. | An issue and its commit read the same. This document keeps the reasons, the issues keep the work. |
 
 ## Proposed
 
