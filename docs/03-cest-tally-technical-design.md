@@ -6,16 +6,9 @@ C’est Tally is one Python application in one Docker container. A LangGraph wor
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    UI["Streamlit interface<br/>three pages"] --> W
-    T["Accuracy test command<br/>scores and saved reports"] --> W
-    W["LangGraph workflow<br/>Intake, Read, Protect, Extract, Normalise, Validate, Repair, Finalise"]
-    W --> O["OCR connector<br/>PaddleOCR models, run by RapidOCR"]
-    W --> M["Model connector<br/>provider set in .env"]
-    W --> R["Fixed rules<br/>conversion and checks"]
-    M --> P["Model provider API<br/>outside the computer"]
-```
+![The Streamlit interface and the accuracy test use the same eight-step LangGraph workflow, and only the model provider sits outside the computer](images/architecture.png)
+
+The picture is made from [architecture.drawio](images/architecture.drawio), and the simpler one in the README from [overview.drawio](images/overview.drawio). Both files open in draw.io. After a change, export the picture again.
 
 Only the model provider sits outside the computer. The OCR engine and the model can each be replaced without changing the workflow. There is no separate backend or database, because the pilot has one user at a time and stores nothing.
 

@@ -32,18 +32,9 @@ the last word. It also measures its own accuracy, and shows every mistake it fin
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["Receipt<br/>PDF, scan or photo"] --> B["Read<br/>PDF text or OCR"]
-    B --> C["Hide<br/>personal details"]
-    C --> D["Extract<br/>language model"]
-    D --> E["Convert<br/>amounts, dates"]
-    E --> F{"Seven<br/>checks"}
-    F --> G["Review<br/>correct and confirm"]
-    G --> H["Export<br/>JSON or CSV"]
-    F -. optional .-> R["Repair agent"]
-    R -.-> E
-```
+![A receipt is read, personal details are hidden, a language model extracts the values, code checks them, and a person reviews the result](docs/images/overview.png)
+
+The [technical design](docs/03-cest-tally-technical-design.md#architecture) has the detailed version.
 
 The model only copies what is printed. Converting, checking and deciding are done in code,
 so a result can be explained and tested.
