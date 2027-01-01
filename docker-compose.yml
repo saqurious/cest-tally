@@ -9,5 +9,5 @@ services:
     environment:
       LANGCHAIN_TRACING_V2: "false"
     volumes:
-      # real documents are mounted read-only at run time, never copied into the image
-      - ./private:/app/private:ro
+      # only the test reports, for the Accuracy report page. Real receipts stay outside the container
+      - ./private/reports:/app/private/reports:ro

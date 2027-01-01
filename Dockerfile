@@ -5,11 +5,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_NO_CACHE=1 \
     PATH="/app/.venv/bin:$PATH"
 
-# Runtime library for image handling
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 
 WORKDIR /app
@@ -22,7 +17,8 @@ COPY app ./app
 COPY samples ./samples
 COPY .streamlit ./.streamlit
 
-RUN useradd --create-home appuser && chown -R appuser /app
+# The app can read its files but not change them
+RUN useradd --create-home appuser
 USER appuser
 
 EXPOSE 8501

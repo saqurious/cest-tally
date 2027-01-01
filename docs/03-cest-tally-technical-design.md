@@ -240,11 +240,11 @@ The café receipt from the interface mockup is the flagged example, because its 
 
 One image holds the app and RapidOCR with its built-in models, so nothing is downloaded on first use.
 
-- The build has two stages, which keeps build tools out of the final image.
-- The app runs as a non-administrator user and has a health check.
+- No build tools are needed, because every library comes ready-made. One build stage is enough.
+- The app runs as a non-administrator user that cannot change the app’s files, and has a health check.
 - It is reachable only from the user’s own computer.
 - uv installs the libraries at fixed versions, including Streamlit, because the styling depends on its page structure.
-- Real documents, keys and Git history are excluded from the image.
+- Real documents, keys and Git history are excluded from the image. The container can read the saved test reports, but not the real receipts.
 
 | Setting | Where it is kept |
 | --- | --- |
