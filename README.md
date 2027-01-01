@@ -27,7 +27,8 @@ uv run python -m evaluation.run_eval nl-01    # only the receipts you name
 ```
 
 Each run scores the receipts before and after the repair agent.
-`REPAIR_ENABLED=false` in `.env` switches the agent off.
+`REPAIR_ENABLED=false` in `.env` switches the agent off, and
+`HIDE_PERSONAL_DETAILS=false` sends the text with personal details in it.
 
 ## Layout
 
@@ -37,7 +38,7 @@ Each run scores the receipts before and after the repair agent.
 | `cest_tally/workflow/` | LangGraph graph and shared state |
 | `cest_tally/reading/` | PDF text, page rendering, OCR, row rebuilding |
 | `cest_tally/models/` | Data model, settings, model connector |
-| `cest_tally/rules/` | Normalisation and validation checks V-1 to V-9 |
+| `cest_tally/rules/` | Hiding personal details, normalisation and validation checks V-1 to V-9 |
 | `cest_tally/repair/` | Repair agent (max 3 attempts, cost limit) |
 | `evaluation/` | Synthetic receipt generator, scoring and accuracy tests |
 | `samples/` | Synthetic documents and expected values (safe to commit) |

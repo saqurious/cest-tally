@@ -65,6 +65,7 @@ def run_one(graph, path: Path) -> dict:
             "scores": [asdict(s) for s in score(expected, first)],
         },
         "attempts": [asdict(a) for a in attempts],
+        "hidden_details": result.get("hidden_details", 0),
         "repair_input_tokens": sum(r.input_tokens for r in repairs),
         "repair_output_tokens": sum(r.output_tokens for r in repairs),
     }
@@ -186,6 +187,7 @@ def main() -> None:
         "extra_body": settings.llm_extra_body,
         "prompt_version": PROMPT_VERSION,
         "repair_version": REPAIR_VERSION if settings.repair_enabled else None,
+        "hide_personal_details": settings.hide_personal_details,
         "receipts": len(all_paths),
         "summary": summary,
         "documents": documents,

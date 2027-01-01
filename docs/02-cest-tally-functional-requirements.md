@@ -11,8 +11,9 @@ flowchart TD
     A["Upload a document<br/>PDF, JPG or PNG"] --> B{"Text in the file?"}
     B -- yes --> C["Read the text directly<br/>text-based PDFs"]
     B -- no --> D["Read the image with OCR<br/>scans and photos"]
-    C --> E["Language model fills fields<br/>missing fields stay blank"]
-    D --> E
+    C --> P["Hide personal details<br/>on the user's computer"]
+    D --> P
+    P --> E["Language model fills fields<br/>missing fields stay blank"]
     E --> F{"Checks pass?"}
     F -- yes --> G["Show the result<br/>user reviews and exports"]
     F -- no --> H["Repair agent picks a fix<br/>up to three attempts"]
@@ -36,6 +37,8 @@ Every document follows the same fixed path until a check fails. The repair agent
 | FR-3 | Read text directly from PDFs that contain it | Must | BR-1 |
 | FR-4 | Read scans and photos with OCR in Dutch, French and English, and correct for a tilted or bent page | Must | BR-1 |
 | FR-5 | Allow the OCR engine to be changed in the settings | Later version | BR-5 |
+| FR-30 | Hide personal details in the text before it goes to the model, also in rows that are read again: emails, phone numbers, card and loyalty numbers, labelled names, street addresses and unlabelled numbers of eight digits or more | Should | Privacy |
+| FR-31 | Show how many details were hidden, and let the protection be switched off in the settings | Should | Privacy |
 
 ### Extraction
 
@@ -197,7 +200,7 @@ The limits and times below are proposals, to be confirmed on the pilot computer.
 | Q-1 | Limits | Accepts files up to 10 MB and 5 pages |
 | Q-2 | Speed | Returns a one-page text PDF within 15 seconds and a one-page scan within 45 seconds |
 | Q-3 | Privacy | Keeps documents and results in memory only, unless the user exports them |
-| Q-4 | Privacy | Sends document content only to the configured model provider |
+| Q-4 | Privacy | Sends document content only to the configured model provider, without the personal details that fixed rules can find |
 | Q-5 | Privacy | Writes no document content to logs |
 | Q-6 | Security | Reads the API key and address from settings outside the code and Docker image |
 | Q-7 | Security | Treats text inside a document as data, never as instructions to the model |

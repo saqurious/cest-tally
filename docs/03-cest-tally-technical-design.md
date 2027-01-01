@@ -10,7 +10,7 @@ C’est Tally is one Python application in one Docker container. A LangGraph wor
 flowchart TD
     UI["Streamlit interface<br/>two pages"] --> W
     T["Accuracy test command<br/>scores and saved reports"] --> W
-    W["LangGraph workflow<br/>Intake, Read, Extract, Normalise, Validate, Repair, Finalise"]
+    W["LangGraph workflow<br/>Intake, Read, Protect, Extract, Normalise, Validate, Repair, Finalise"]
     W --> O["OCR connector<br/>PaddleOCR models, run by RapidOCR"]
     W --> M["Model connector<br/>provider set in .env"]
     W --> R["Fixed rules<br/>conversion and checks"]
@@ -27,11 +27,12 @@ Each step does one job, reads the shared record and adds its result to it. The [
 | --- | --- | --- |
 | 1. Intake | Checks file type, size and page count | File details, or a rejection reason |
 | 2. Read | Gets text by page, directly or with OCR, and rebuilds the rows | Text with positions |
-| 3. Extract | Asks the model to fill the fields | Values as printed |
-| 4. Normalise | Converts amounts, dates and codes | Converted values |
-| 5. Validate | Runs the seven receipt checks (V-1 to V-9, without V-3 and V-7) | Pass, fail or skipped for each check |
-| 6. Repair | Chooses one printed row and looks at it again | New values and an attempt record |
-| 7. Finalise | Picks the best version and adds flags | Result for the screen and export |
+| 3. Protect | Hides personal details in the text | Text without them, and how many were hidden |
+| 4. Extract | Asks the model to fill the fields | Values as printed |
+| 5. Normalise | Converts amounts, dates and codes | Converted values |
+| 6. Validate | Runs the seven receipt checks (V-1 to V-9, without V-3 and V-7) | Pass, fail or skipped for each check |
+| 7. Repair | Chooses one printed row and looks at it again | New values and an attempt record |
+| 8. Finalise | Picks the best version and adds flags | Result for the screen and export |
 
 **Routing rules**
 
@@ -228,6 +229,7 @@ These tests use saved model replies, so they are fast, free and need no API key.
 - **Conversion:** decimal commas, thousands marks, weights, dates and unreadable values.
 - **Checks:** a passing, failing and skipped case for each of the seven receipt checks.
 - **Row rebuilding:** straight, tilted and two-column examples.
+- **Personal details:** made-up examples in three languages are hidden, and no value that the app needs is hidden on the 30 synthetic receipts.
 - **Repair rules:** attempt limit, cost limit, repeated actions, rejected values, values that were left out, and reading a row again.
 - **Scoring:** correct, wrong, missed and invented values.
 - **Whole workflow:** one passing document, one repaired and one that stays flagged.
@@ -254,6 +256,19 @@ One image holds the app and RapidOCR with its built-in models, so nothing is dow
 ## Privacy
 
 Document content leaves the computer only when it is sent to the model provider.
+
+**Hiding personal details:** the Protect step replaces them with marks such as `[PHONE]` or `[NAME]`. It uses fixed rules, runs on the user's computer and keeps the number of rows the same. Rows that the repair agent reads again get the same treatment.
+
+| Topic | Design |
+| --- | --- |
+| Hidden | Emails, phone numbers, card and loyalty numbers, names beside or under a label, street addresses, and unlabelled numbers of eight digits or more |
+| Kept | Amounts, dates, times and receipt numbers with a label |
+| Put back | The IBAN and payment reference. The model sees `[IBAN1]`, and code puts the real value in the result |
+| Known gaps | Names without a label, towns after an English address, and details that OCR misreads badly |
+| Setting | `HIDE_PERSONAL_DETAILS=false` in .env switches it off |
+
+The rules reduce personal data. They do not remove all of it, so real test receipts are still redacted by hand.
+
 
 - LangGraph saves no progress, because no storage is connected to it.
 - LangSmith tracing stays off, because it would send document content to another service.

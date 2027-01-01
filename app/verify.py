@@ -55,6 +55,8 @@ with header_left:
         unsafe_allow_html=True,
     )
     st.caption(plain(file_name))
+    if hidden := st.session_state.hidden:
+        st.caption(f"🔒 {hidden} personal detail{'s' if hidden > 1 else ''} hidden before the text went to the model")
 if doc:
     with header_right:
         st.write("")

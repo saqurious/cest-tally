@@ -11,7 +11,9 @@ class State(TypedDict, total=False):
     file_name: str
     rejection: str  # why there is no result, in words for the user
     model_failed: bool  # the call itself failed, so the document says nothing about accuracy
-    pages: list[list[str]]  # printed rows, by page
+    pages: list[list[str]]  # printed rows, by page. After Protect, without personal details
+    hidden_details: int  # how many were hidden
+    needed_values: dict[str, str]  # what stands behind marks such as [IBAN1]
     photo_rows: list[list[list[Word]] | None]  # the same rows with positions, for photos only
     document: Document
     first_document: Document  # before any repair

@@ -93,13 +93,23 @@ The targets below are proposals, to be confirmed after the final score.
 
 These figures come from only eight files: four PDFs and four scans, three of which show the same purchase as a PDF. All are French. They were also used to improve the app, so they are not the final score. Five of the eight files had mistakes, and two of those five were not flagged by the checks.
 
+**Results on 1 January 2027** (gpt-4.1-mini, with the repair agent, before personal details were hidden)
+
+| Measure | Real PDFs | Real scans and photos | Synthetic PDFs |
+| --- | --- | --- | --- |
+| Header fields correct | 94% | 100% | 100% |
+| Totals and VAT correct | 100% | 85% | 99% |
+| Line items fully correct | 100% | 88% | 99% |
+
+These are the same eight real files and all 30 synthetic receipts. The synthetic receipts scored 530 of 534 values: all Dutch values correct, one mistake in English and three in French. One synthetic and one real receipt had a mistake that was not flagged. On both sets together the repair agent fixed three mistakes and made none.
+
 The results also report invented values, cost per 1,000 documents and time per document. Missing a target does not block the pilot, but the release notes must explain why.
 
 ## Constraints
 
 - **Technology:** Python, LangGraph to run the steps, text recognition (OCR) with RapidOCR followed by a language model, a Streamlit interface and one Docker container.
 - **Models to compare:** gpt-4.1-mini is the default, compared with gpt-4.1-nano and Qwen3.8-27B. The provider and model are set in a local .env file, so they can change without a code change.
-- **Privacy:** names, contact details, loyalty numbers, card details, payment references and barcodes are removed from real test documents. The pilot uses only these and synthetic documents. Customer documents will contain personal data, so customer launch needs an EU-hosted model provider, a data processing agreement and a deletion policy.
+- **Privacy:** names, contact details, loyalty numbers, card details, payment references and barcodes are removed from real test documents. The pilot uses only these and synthetic documents. The app hides personal details in the text before it goes to the model provider, but fixed rules cannot find all of them. Customer documents will contain personal data, so customer launch needs an EU-hosted model provider, a data processing agreement and a deletion policy.
 - **Test documents:** real documents stay out of the code repository and its history.
 - **Secrets:** the API key and any private API address are never stored in the code, the Docker image or the repo.
 - **Time:** four days of about eight hours each.

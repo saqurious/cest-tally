@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from cest_tally.models.connector import LLMClient, Reply
 from cest_tally.models.schema import Adjustment, Document, LineItem, Location, Value, VatLine
 
-PROMPT_VERSION = "6"
+PROMPT_VERSION = "7"
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -37,6 +37,8 @@ General rules
 - Copy every value exactly as printed, as a string, with its own decimal mark and minus sign.
 - Never calculate, correct, translate or guess. If a value is not printed, use null.
 - Use an empty list when there are no such lines.
+- Marks such as [NAME], [PHONE] or [NUMBER] stand for hidden details. Never copy them. Only
+  [IBAN1] and [REFERENCE1] may be copied, as the iban and the payment_reference.
 
 Fields
 - document_type: "receipt" for a shop's till receipt, "other" for anything else.

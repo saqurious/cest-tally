@@ -124,3 +124,11 @@ def test_changes_by_the_repair_agent_are_shown(app):
     app.run()
     shown = " ".join(c.value for c in app.caption).replace("\\", "")
     assert "Row 1, line total: was 2,85, now 2,58 by the repair agent" in shown
+
+
+def test_number_of_hidden_details_is_shown(app):
+    app.run()
+    assert not [c for c in app.caption if "hidden before" in c.value]
+    app.session_state.hidden = 3
+    app.run()
+    assert [c for c in app.caption if "3 personal details hidden before" in c.value]

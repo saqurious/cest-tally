@@ -70,7 +70,7 @@ Related documents:
 
 | ID | Decision | Reason |
 |---|---|---|
-| D-31 | The workflow has seven steps: intake, read, extract, normalise, validate, repair and finalise. | Each step has one job and can be tested alone. |
+| D-31 | The workflow has eight steps: intake, read, protect, extract, normalise, validate, repair and finalise. | Each step has one job and can be tested alone. |
 | D-32 | The model picks a repair action from the two allowed and names the field. Code carries it out. | The agent makes the choice, but cannot do anything outside its two actions. |
 | D-33 | If a repair fixes one check but breaks another, the version with the fewest failed checks is kept. | A repair cannot leave a result with more failed checks than before. |
 | D-34 | The agent does not run when the text is unreadable or the file is not a till receipt. | Repairs cannot help, so the document is flagged straight away. |
@@ -94,6 +94,8 @@ Related documents:
 | D-47 | A receipt number counts only if it has a label. Discounts of zero are dropped, and a quantity with decimals but no unit is flagged unless the amounts prove it right. | These were the mistakes in the first test on real receipts. |
 | D-48 | gpt-4.1-mini is the default model for the pilot. | It answers without thinking first. Qwen3.8-27B thinks, the provider offers no setting to stop that, and it used up the daily token limit. |
 | D-49 | Work is tracked as GitHub issues on a project board. Issue titles and commit messages have the form `type: verb ...`, with the type feat, fix, test, docs or build. | An issue and its commit read the same. This document keeps the reasons, the issues keep the work. |
+| D-50 | Fixed rules on the user's computer hide emails, phone numbers, card and loyalty numbers, labelled names and postal addresses before text goes to the model. Long numbers without a label are hidden too. The app shows a short count, and a setting in `.env` can switch the protection off. Was P-24. | Uploaded receipts otherwise go to the model provider with these details in them. Rules reduce personal data but cannot promise to remove all of it. |
+| D-51 | The repair agent stays on for the pilot. It had to fix more values than it breaks and hide no mistakes. Was P-18. | On 8 real and 30 synthetic receipts it fixed three mistakes, made none and hid none. |
 
 ## Proposed
 
@@ -114,13 +116,11 @@ Related documents:
 | P-15 | If the agent leaves out a printed value, the old value stays and the rest of its answer is used. | Removing a value can make a check pass without fixing anything. Refusing the whole answer, as in the first version, also threw away good corrections. |
 | P-16 | If two versions fail the same number of checks, the one with fewer doubtful fields wins, then the one closer to the printed total. This refines D-33. | Keeps a repair that helps but does not solve everything. |
 | P-17 | One test run scores every receipt before and after repair. | Costs fewer tokens than two runs, and both scores start from the same model reply. |
-| P-18 | The agent is used in the pilot only if it fixes more values than it breaks and hides no mistakes. Otherwise it is switched off. | The comparison decides, not the plan. |
 | P-19 | A receipt that shows no VAT has no subtotal. This refines D-41. | The model sometimes made one up, and no check could catch it. |
 | P-20 | The line items table and the CSV show a calculated unit price (line total ÷ quantity) when none is printed, kept apart from the printed one. To be discussed again: a separate column, or one column with calculated values marked. | Helps compare prices. Filling the printed field instead would make check V-1 always pass. |
 | P-21 | Cost is shown at the list price of the model's maker, in US dollars. | The provider's own price per token is not known. |
 | P-22 | Models are compared only on receipts that all of them have read, with the same instructions and without repairs. | Anything else would not be a fair comparison. |
 | P-23 | The three Dutch receipts are used only for the final score. | They are the only real Dutch receipts, and the app has not been adjusted to them. |
-| P-24 | Fixed rules on the user's computer hide personal details, such as emails, phone numbers, card and loyalty numbers and labelled names, in the text before it goes to the model. This includes rows the repair agent reads again. Suggested as a "Should" for the pilot. To be discussed again soon. | Uploaded receipts now go to the model provider with these details in them. Rules reduce personal data but cannot promise to remove all of it. |
 | P-25 | The agent chooses the row, and code chooses how to look at it: enlarge a photo first, then ask the model to copy it again. This refines D-19, D-32 and P-14. | In two test runs the model often asked again about damaged text, where only enlarging could help. |
 
 ## Left for later versions

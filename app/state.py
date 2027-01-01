@@ -20,7 +20,8 @@ from cest_tally.rules.normalise import (
 from cest_tally.rules.validation import run_checks
 from cest_tally.workflow.graph import build_graph
 
-NEXT_STEP = {"intake": "Reading the text…", "read": "Filling in the fields…",
+NEXT_STEP = {"intake": "Reading the text…", "read": "Hiding personal details…",
+             "protect": "Filling in the fields…",
              "validate": "Looking again at doubtful values…"}
 SAMPLES_DIR = Path(__file__).parent.parent / "samples"
 SAMPLES = sorted(p.stem for p in SAMPLES_DIR.glob("*.json"))
@@ -56,7 +57,7 @@ TABLES = {
 
 
 def _open(doc: Document | None, file_name: str, file: bytes) -> None:
-    st.session_state.update(file_name=file_name, file=file, rejection=None)
+    st.session_state.update(file_name=file_name, file=file, rejection=None, hidden=0)
     _set_result(doc)
 
 
@@ -96,6 +97,7 @@ def read_upload() -> None:
             result.update(changes or {})
             status.update(label=NEXT_STEP.get(step, "Checking the amounts…"))
     st.session_state.rejection = result.get("rejection")
+    st.session_state.hidden = result.get("hidden_details", 0)
     _set_result(result.get("document"))
 
 

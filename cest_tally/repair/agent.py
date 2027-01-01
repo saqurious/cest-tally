@@ -36,6 +36,7 @@ from cest_tally.models.schema import (
 from cest_tally.models.settings import get_settings
 from cest_tally.reading.ocr import reread_row
 from cest_tally.reading.pdf import render_pages
+from cest_tally.rules.privacy import hide_details, put_back
 from cest_tally.rules.validation import calculated_total
 
 REPAIR_VERSION = "3"
@@ -223,6 +224,8 @@ def _choose(state: dict, client: LLMClient, replies: list[Reply]) -> Choice:
     if state.get("attempts"):
         text.append("\nEarlier attempts")
         text += [f"{a.target}, row {a.row}: {a.outcome}" for a in state["attempts"]]
+    if get_settings().hide_personal_details:  # the data holds the real IBAN
+        text, *_ = hide_details(text)
     replies.append(client.complete_json(CHOOSE_PROMPT, "\n".join(text)))
     choice = parse_reply(replies[-1].text, Choice)
     if choice.target not in (*LINES, *SINGLE_FIELDS):
@@ -251,6 +254,10 @@ def _look(state: dict, choice: Choice, action: str) -> tuple[list[str], int]:
 def _copy(doc: Document, choice: Choice, rows: list[str], center: int, state: dict,
           client: LLMClient, replies: list[Reply]) -> Document:
     """Have the chosen part copied from the rows, and put it in a copy of the document."""
+    needed = state.get("needed_values", {})
+    if get_settings().hide_personal_details:  # rows that were read again still show everything
+        rows, _, new = hide_details(rows)
+        needed = needed | new
     text = [f"Copy the {choice.target} on row {center + 1}."]
     text += [f"{number}: {row}" for number, row in enumerate(rows, 1)]
     replies.append(client.complete_json(COPY_PROMPT, "\n".join(text)))
@@ -267,7 +274,7 @@ def _copy(doc: Document, choice: Choice, rows: list[str], center: int, state: di
     if choice.target in LINES:
         _change_line(doc, choice, answer, place, state)
     else:
-        _change(getattr(doc, choice.target), answer["text"], place)
+        _change(getattr(doc, choice.target), put_back(answer["text"], needed), place)
     return doc
 
 

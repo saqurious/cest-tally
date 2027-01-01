@@ -1,4 +1,4 @@
-"""Intake -> Read -> Extract -> Normalise -> Validate -> (Repair -> Normalise)* -> Finalise.
+"""Intake -> Read -> Protect -> Extract -> Normalise -> Validate -> (Repair -> Normalise)* -> Finalise.
 
 A document that cannot be processed goes straight to Finalise with a rejection.
 After a repair, only a version with fewer problems replaces the one before it.
@@ -21,6 +21,7 @@ from cest_tally.reading.pdf import read_text_layer, render_pages
 from cest_tally.reading.rows import group_rows, join_row
 from cest_tally.repair.agent import may_repair, repair, severity
 from cest_tally.rules.normalise import normalise
+from cest_tally.rules.privacy import hide_details, put_back
 from cest_tally.rules.validation import run_checks
 from cest_tally.workflow.state import State
 
@@ -67,6 +68,19 @@ def read(state: State) -> dict:
     }
 
 
+def protect(state: State) -> dict:
+    """From here on, only the text without personal details is used."""
+    if not get_settings().hide_personal_details:
+        return {}
+    rows, hidden, needed = hide_details([row for page in state["pages"] for row in page])
+    left = iter(rows)
+    return {
+        "pages": [[next(left) for _ in page] for page in state["pages"]],
+        "hidden_details": hidden,
+        "needed_values": needed,
+    }
+
+
 def extract(state: State, client: LLMClient) -> dict:
     try:
         document, replies = extract_document(state["pages"], client)
@@ -80,6 +94,8 @@ def extract(state: State, client: LLMClient) -> dict:
         }
     if document.document_type == "other":
         return {"rejection": "This doesn't look like a till receipt.", "replies": replies}
+    for field in (document.iban, document.payment_reference):
+        field.printed = put_back(field.printed, state.get("needed_values", {}))
     return {"document": document, "replies": replies}
 
 
@@ -119,13 +135,14 @@ def build_graph(client: LLMClient | None = None):
     client = client or LLMClient()
     g = StateGraph(State)
     for name, fn in [
-        ("intake", intake), ("read", read), ("extract", lambda state: extract(state, client)),
+        ("intake", intake), ("read", read), ("protect", protect), ("extract", lambda state: extract(state, client)),
         ("normalise", normalise_node), ("validate", validate), ("repair", lambda state: repair(state, client)),
         ("finalise", finalise),
     ]:
         g.add_node(name, fn)
     g.set_entry_point("intake")
-    for step, following in (("intake", "read"), ("read", "extract"), ("extract", "normalise")):
+    for step, following in (("intake", "read"), ("read", "protect"), ("protect", "extract"),
+                            ("extract", "normalise")):
         g.add_conditional_edges(step, unless_rejected(following), [following, "finalise"])
     g.add_edge("normalise", "validate")
     g.add_conditional_edges("validate", route_after_validate, ["repair", "finalise"])
