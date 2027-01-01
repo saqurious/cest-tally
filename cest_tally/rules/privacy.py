@@ -84,7 +84,7 @@ def hide_details(rows: list[str]) -> tuple[list[str], int, dict[str, str]]:
         after_label = bool(re.search(rf"\b{STAFF_LABEL}[ :]*$", row, re.IGNORECASE))
 
         row, streets = STREET.subn("[ADDRESS]", row)
-        if streets or after_street:  # elsewhere '1380 BONI' is an article number and a brand
+        if streets or after_street:  # elsewhere '1234 MERK' is an article number and a brand
             row = TOWN.sub("[ADDRESS]", row, count=1)
         hidden += streets
         after_street = bool(streets)

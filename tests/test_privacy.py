@@ -34,7 +34,7 @@ def hide(*rows):
     ("Fictielaan 8, 2000 Voorbeelddorp", ["Fictielaan", "2000", "Voorbeelddorp"]),
     ("Rue de l'Exemple 12, 1000 Exempleville", ["Exemple", "1000"]),
     ("8 Fiction Road, Sampleford", ["Fiction"]),
-    ("550026 - 22609813", ["550026", "22609813"]),
+    ("100001 - 20000002", ["100001", "20000002"]),
 ])
 def test_detail_is_hidden(row, details):
     hidden = hide(row)[0]
@@ -42,13 +42,13 @@ def test_detail_is_hidden(row, details):
 
 
 @pytest.mark.parametrize("row", [
-    "1380 BONI emmental 10 tranches 250g   1   1,61   1,61",
-    "26155EVERYDAY crème 30%mg brique 20cl   5   0,79   3,95",
+    "1234 MERK kaas 10 plakken 250g   1   1,50   1,50",
+    "12345MARQUE crème 30%mg brique 20cl   2   0,75   1,50",
     "B 20%   4,98   1,00   Carte   € 46,56",
     "1 234,56 19.88 4.57 103.98 12.50",
-    "Mardi 15/09/2026 14:22:49",
-    "17/11/202518:58",
-    "9225 06-12-2026 17:19",
+    "Mardi 15/09/2026 10:30:00",
+    "14/11/202510:30",
+    "1234 01-02-2026 10:30",
     "15 12 2026",
     "Kassaticket 2026000123",
     "Ticket nr. 12345678",
@@ -72,11 +72,11 @@ def test_mark_is_never_used_as_a_value():
 
 
 def test_name_under_its_label_is_hidden():
-    assert hide("Votre caissier :", "Ve   08.30 - 21.00   Dan")[1] == "Ve   08.30 - 21.00   [NAME]"
+    assert hide("Votre caissier :", "Ve   08.30 - 21.00   Sam")[1] == "Ve   08.30 - 21.00   [NAME]"
 
 
 def test_town_under_the_street_is_hidden():
-    assert hide("Ch. de Exemple 882", "1140 Evere") == ["[ADDRESS]", "[ADDRESS]"]
+    assert hide("Ch. de Exemple 882", "1000 Exempleville") == ["[ADDRESS]", "[ADDRESS]"]
 
 
 @pytest.mark.parametrize("path", sorted(SAMPLES.glob("*.pdf")), ids=lambda p: p.stem)
