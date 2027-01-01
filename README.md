@@ -55,7 +55,8 @@ Each run scores the receipts before and after the repair agent.
 - LangSmith tracing and Streamlit usage statistics stay off.
 - No document content in logs.
 
-## Contributors
+## Author
+* **Saquib** — Architecture, design decisions, security boundaries, evaluation criteria, and code review.
 
-- Saquib: product decisions, design and code review
-- Claude (Anthropic): code and documentation
+## AI-Assisted Development
+* Code and documentation were written with Claude (Anthropic) under my direction. I made the design decisions, set the evaluation criteria, ran the accuracy tests, and reviewed the results.
