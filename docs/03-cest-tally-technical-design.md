@@ -30,7 +30,7 @@ Each step does one job, reads the shared record and adds its result to it. The [
 | 3. Extract | Asks the model to fill the fields | Values as printed |
 | 4. Normalise | Converts amounts, dates and codes | Converted values |
 | 5. Validate | Runs the seven receipt checks (V-1 to V-9, without V-3 and V-7) | Pass, fail or skipped for each check |
-| 6. Repair | Chooses one action and applies it | New values and an attempt record |
+| 6. Repair | Chooses one printed row and looks at it again | New values and an attempt record |
 | 7. Finalise | Picks the best version and adds flags | Result for the screen and export |
 
 **Routing rules**
@@ -118,23 +118,23 @@ The instructions tell the model to copy, not calculate, and to leave missing fie
 
 ## Repair agent
 
-The agent decides what to try. Fixed code carries it out, checks the result and decides when to stop.
+The agent decides where to look. Fixed code decides how, carries it out, checks the result and decides when to stop.
 
-**What the agent receives:** the rows of the receipt, the data, the failed checks and its earlier attempts.
+**What the agent receives:** the rows of the receipt, the data, the failed checks with their printed rows, and its earlier attempts.
 
-**What it returns:** one action, one printed row, what that row holds (a product, an adjustment, a VAT line or a single field) and a short reason.
+**What it returns:** one printed row, what that row holds (a product, an adjustment, a VAT line or a single field) and a short reason.
 
-| Action | When it helps | What the code does |
+| Way to look again | When it is used | What the code does |
 | --- | --- | --- |
-| Read the row again | The text looks damaged, such as “1,Z9”. Photos and scans only | Cuts out a strip that follows the bend of the row, doubles its size, runs OCR again and has the row copied from the new text |
-| Ask again | The text is clear but a value is missing or wrong | Sends the rows around it and has that one row copied again |
+| Read the row again | First, on photos and scans. It helps when the text is damaged, such as “1,Z9” | Cuts out a strip that follows the bend of the row, doubles its size, runs OCR again and has the row copied from the new text |
+| Ask again | On PDFs, and on photos when reading again did not help | Sends the rows around it and has that one row copied again |
 
 A product that was missed has no field yet, so the agent points at a row. Code then changes the line that belongs to that row, or adds a new one in its printed place.
 
 **Rules enforced by code**
 
-1. Only the two actions above are accepted. Any other reply counts as a failed attempt.
-2. The same action on the same row is not repeated. If the agent asks for it again, code tries the other action on that row.
+1. Only a printed row and a known target are accepted. Any other reply counts as a failed attempt.
+2. The same row is not looked at twice in the same way.
 3. A new value must be printed in the rows that were looked at. Otherwise it is rejected.
 4. If an answer leaves out a printed value, the old value stays, because removing it would switch off a check. It goes only if it was used more often than it is printed.
 5. The version with the fewest failed checks is kept. If two are equal, the one with fewer doubtful fields wins, then the one closer to the printed total. If those are equal too, the earlier one stays.
@@ -215,7 +215,7 @@ The interface and the tests depend on the workflow. The workflow never depends o
 | cest\_tally/reading | PDF text, OCR, page flattening and row rebuilding |
 | cest\_tally/models | Data structure, settings, model connector and numbered instructions |
 | cest\_tally/rules | Conversion and validation checks |
-| cest\_tally/repair | Agent choice, two actions and limits |
+| cest\_tally/repair | Agent choice, two ways to look again and limits |
 | evaluation | Document generator, scoring and reports |
 | samples | Synthetic samples with saved results |
 | tests | Automated tests |

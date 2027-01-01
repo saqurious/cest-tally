@@ -25,8 +25,8 @@ def first_reply(change) -> str:
     return json.dumps(reply)
 
 
-def choose(row, target="product", action="ask_again") -> str:
-    return json.dumps({"action": action, "target": target, "row": row, "reason": "test"})
+def choose(row, target="product") -> str:
+    return json.dumps({"target": target, "row": row, "reason": "test"})
 
 
 def run(*replies, file=FILE, name="receipt.pdf", model=None):
@@ -100,7 +100,7 @@ def test_stops_after_three_attempts_and_does_not_repeat():
     wrong = json.dumps(SPAGHETTI | {"line_total": "7,15"})
     result = run(first_reply(set_item(1, line_total="1,14")),
                  choose(7), wrong, choose(7), choose(99), choose(8))
-    assert outcomes(result) == ["not on the document", "not a photo", "no such row"]
+    assert outcomes(result) == ["not on the document", "repeated", "no such row"]
 
 
 def test_stops_at_the_cost_limit():
@@ -120,20 +120,30 @@ def test_can_be_switched_off(monkeypatch):
     assert "attempts" not in result
 
 
-def test_reread_needs_a_photo_and_reads_the_right_row():
-    first = first_reply(set_item(1, line_total="1,14"))
-    assert outcomes(run(first, choose(7, action="reread")))[0] == "not a photo"
-
+def test_photo_is_read_again_before_the_model_is_asked_again():
     photo = io.BytesIO()
     render_pages(FILE, dpi=200)[0].convert("RGB").rotate(-1, fillcolor="white").save(photo, "JPEG")
     # The dashes above the products are not read, so every row number is one lower
-    model = FakeModel(first, choose(6, action="reread"), json.dumps(SPAGHETTI))
+    wrong = json.dumps(SPAGHETTI | {"line_total": "7,15"})
+    model = FakeModel(first_reply(set_item(1, line_total="1,14")),
+                      choose(6), wrong, choose(6), json.dumps(SPAGHETTI))
     result = run(model=model, file=photo.getvalue(), name="photo.jpg")
-    assert "(photo)" in model.prompts[1]
-    target = int(model.prompts[2].split("row ")[1].split(".")[0])
-    assert "Spaghetti" in model.prompts[2].splitlines()[target]
-    assert outcomes(result) == ["better"]
+    assert [a.action for a in result["attempts"]] == ["reread", "ask_again"]
+    for prompt in (model.prompts[2], model.prompts[4]):
+        target = int(prompt.split("row ")[1].split(".")[0])
+        assert "Spaghetti" in prompt.splitlines()[target]
     assert mistakes(result["document"]) == []
+
+
+def test_answer_inside_an_extra_layer_is_used():
+    result = run(first_reply(set_item(1, line_total="1,14")), choose(7), json.dumps({"product": SPAGHETTI}))
+    assert outcomes(result) == ["better"]
+
+
+def test_failed_check_names_the_printed_row():
+    model = FakeModel(first_reply(set_item(1, line_total=None)))
+    run(model=model)
+    assert "line_total on printed row 7" in model.prompts[1]
 
 
 def test_attempts_hold_no_document_text():

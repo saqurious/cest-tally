@@ -121,6 +121,7 @@ Related documents:
 | P-22 | Models are compared only on receipts that all of them have read, with the same instructions and without repairs. | Anything else would not be a fair comparison. |
 | P-23 | The three Dutch receipts are used only for the final score. | They are the only real Dutch receipts, and the app has not been adjusted to them. |
 | P-24 | Fixed rules on the user's computer hide personal details, such as emails, phone numbers, card and loyalty numbers and labelled names, in the text before it goes to the model. This includes rows the repair agent reads again. Suggested as a "Should" for the pilot. To be discussed again soon. | Uploaded receipts now go to the model provider with these details in them. Rules reduce personal data but cannot promise to remove all of it. |
+| P-25 | The agent chooses the row, and code chooses how to look at it: enlarge a photo first, then ask the model to copy it again. This refines D-19, D-32 and P-14. | In two test runs the model often asked again about damaged text, where only enlarging could help. |
 
 ## Left for later versions
 

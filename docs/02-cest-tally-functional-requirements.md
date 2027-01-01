@@ -62,7 +62,7 @@ Fixed code, never the agent, decides whether a result passes.
 
 | ID | The system must | Priority | Business need |
 | --- | --- | --- | --- |
-| FR-24 | Let the agent point at one printed row and choose between reading it again from the photo and asking the model to copy it again | Must | BR-11 |
+| FR-24 | Let the agent point at the printed row to read again. A photo is enlarged and read again first, then the model copies the row again | Must | BR-11 |
 | FR-25 | Stop after three attempts, or earlier if repairs cost three times the first extraction | Must | BR-11 |
 | FR-26 | Accept a repaired value only if it can be traced to the document, and never let the agent pass a check by leaving out a printed value | Must | BR-11 |
 | FR-27 | Record the failed check, action and outcome of each attempt, without document content | Must | BR-11 |
