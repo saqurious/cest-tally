@@ -7,6 +7,8 @@ lets a person verify the result.
 Design documents: business requirements, functional requirements, technical
 design and design decisions (`01` to `04`), in `docs/`.
 
+To use the app, see the [user guide](docs/05-cest-tally-user-guide.md).
+
 ## Quick start (Windows PowerShell)
 
 ```powershell
