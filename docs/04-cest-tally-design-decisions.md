@@ -1,6 +1,6 @@
 # C'est Tally: design decisions
 
-Last updated: 31 December 2026
+Last updated: 1 January 2027
 
 Related documents:
 - [01-cest-tally-business-requirements](01-cest-tally-business-requirements.md)
@@ -109,6 +109,13 @@ Related documents:
 | P-11 | Check V-9 also fails when a receipt line has no line total. | In the first full test, lines without an amount were not flagged. |
 | P-12 | The seller is the shop name, not the company behind it, when both are printed. | It is the name users recognise. |
 | P-13 | Code joins a row such as "1 Kg x 2.20" with the product above it. | The model sometimes returns it as a separate product. |
+| P-14 | The repair agent points at a printed row, not at a field. This refines D-19 and D-32. | A product that was missed has no field to point at. |
+| P-15 | The agent cannot leave out a printed value. | Removing a value can make a check pass without fixing anything. |
+| P-16 | If two versions fail the same number of checks, the one with fewer doubtful fields wins, then the one closer to the printed total. This refines D-33. | Keeps a repair that helps but does not solve everything. |
+| P-17 | One test run scores every receipt before and after repair. | Costs fewer tokens than two runs, and both scores start from the same model reply. |
+| P-18 | The agent is used in the pilot only if it fixes more values than it breaks and hides no mistakes. Otherwise it is switched off. | The comparison decides, not the plan. |
+| P-19 | A receipt that shows no VAT has no subtotal. This refines D-41. | The model sometimes made one up, and no check could catch it. |
+| P-20 | The line items table and the CSV show a calculated unit price (line total ÷ quantity) when none is printed, kept apart from the printed one. To be discussed again: a separate column, or one column with calculated values marked. | Helps compare prices. Filling the printed field instead would make check V-1 always pass. |
 
 ## Left for later versions
 

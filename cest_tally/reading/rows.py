@@ -12,6 +12,8 @@ class Word:
     y0: float
     x1: float
     y1: float
+    # Where the text stands in the photo, before flattening: the middle and the height
+    photo: tuple[float, float, float] | None = None
 
     @property
     def middle(self) -> float:
@@ -22,7 +24,7 @@ class Word:
         return self.y1 - self.y0
 
 
-def rebuild_rows(words: list[Word], row_group_factor: float) -> list[str]:
+def group_rows(words: list[Word], row_group_factor: float) -> list[list[Word]]:
     """Words whose centres are within row_group_factor line heights share a row."""
     rows: list[list[Word]] = []
     for word in sorted(words, key=lambda w: w.middle):
@@ -30,10 +32,14 @@ def rebuild_rows(words: list[Word], row_group_factor: float) -> list[str]:
             rows[-1].append(word)
         else:
             rows.append([word])
-    return [_join(sorted(row, key=lambda w: w.x0)) for row in rows]
+    return [sorted(row, key=lambda w: w.x0) for row in rows]
 
 
-def _join(row: list[Word]) -> str:
+def rebuild_rows(words: list[Word], row_group_factor: float) -> list[str]:
+    return [join_row(row) for row in group_rows(words, row_group_factor)]
+
+
+def join_row(row: list[Word]) -> str:
     text = row[0].text
     for left, right in itertools.pairwise(row):
         text += "   " if right.x0 - left.x1 > COLUMN_GAP * left.height else " "

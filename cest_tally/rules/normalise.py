@@ -110,4 +110,17 @@ def normalise(doc: Document) -> Document:
         _convert(vat.rate, parse_rate)
         _convert(vat.taxable_amount, parse_amount)
         _convert(vat.vat_amount, parse_amount)
+    if doc.subtotal.source != Source.USER and _includes_vat(doc):
+        doc.subtotal = Value()
     return doc
+
+
+def _includes_vat(doc: Document) -> bool:
+    """The subtotal field is for an amount without VAT, which needs VAT on the receipt.
+
+    A subtotal equal to the total still includes the VAT.
+    """
+    vat = [v.vat_amount.value for v in doc.vat_lines] + [doc.total_vat.value]
+    if all(amount is None for amount in vat):
+        return True
+    return any(vat) and doc.subtotal.value == doc.total.value

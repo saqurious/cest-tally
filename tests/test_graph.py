@@ -24,6 +24,8 @@ class FakeModel:
 
     def complete_json(self, system, user):
         self.prompts.append(user)
+        if not self.replies:
+            raise OpenAIError
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
@@ -115,7 +117,8 @@ def test_files_that_cannot_be_read_never_reach_the_model(name, file, reason):
     assert reason in run(FakeModel(), name, file)["rejection"]
 
 
-def test_empty_result_stops_after_three_repairs():
+def test_result_is_kept_when_the_model_fails_during_repair():
     result = run(FakeModel('{"document_type": "receipt"}'))
     assert result["failed_checks"] == ["V-9"]
-    assert result["repair_attempts"] == 3
+    assert [a.outcome for a in result["attempts"]] == ["model call failed"]
+    assert "rejection" not in result

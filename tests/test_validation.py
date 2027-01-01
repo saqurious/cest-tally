@@ -73,6 +73,14 @@ def test_missing_line_total_fails():
     assert status(doc)["V-9"] == "failed"
 
 
+def test_subtotal_is_compared_with_the_vat_lines_when_no_total_vat_is_printed():
+    doc = receipt()
+    doc.total_vat.printed = None
+    assert status(doc)["V-5"] == "passed"
+    doc.subtotal.printed = "3,01"
+    assert status(doc)["V-5"] == "failed"
+
+
 def test_future_date_fails():
     doc = receipt()
     doc.document_date.printed = (date.today() + timedelta(days=1)).strftime("%d/%m/%Y")

@@ -26,6 +26,9 @@ uv run python -m evaluation.run_eval real     # redacted real receipts in privat
 uv run python -m evaluation.run_eval nl-01    # only the receipts you name
 ```
 
+Each run scores the receipts before and after the repair agent.
+`REPAIR_ENABLED=false` in `.env` switches the agent off.
+
 ## Layout
 
 | Folder | Purpose |

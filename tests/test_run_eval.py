@@ -24,7 +24,8 @@ def run(tmp_path, monkeypatch):
         def fake(graph, path):
             tested.append(path.stem)
             return {"name": path.stem, "language": "nl", "quality": "pdf", "scores": [],
-                    "model_failed": path.stem in failing, "rejection": None, "failed_checks": []}
+                    "model_failed": path.stem in failing, "rejection": None, "failed_checks": [], "attempts": [],
+                    "before_repair": {"scores": []}}
 
         tested.clear()
         monkeypatch.setattr(run_eval, "run_one", fake)

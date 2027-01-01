@@ -1,6 +1,6 @@
 """Ask the model to copy the printed values, and turn its reply into a Document."""
 import re
-from typing import Literal
+from typing import Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -8,6 +8,8 @@ from cest_tally.models.connector import LLMClient, Reply
 from cest_tally.models.schema import Adjustment, Document, LineItem, Location, Value, VatLine
 
 PROMPT_VERSION = "6"
+
+T = TypeVar("T", bound=BaseModel)
 
 SYSTEM_PROMPT = """You copy data from till receipts written in Dutch, French or English.
 The user message holds the text of one document. Each line starts with its row number.
@@ -95,16 +97,16 @@ Example of the amounts in a receipt
 """
 
 
-class _Reply(BaseModel):
+class ReplyForm(BaseModel):
     model_config = ConfigDict(coerce_numbers_to_str=True)
 
 
-class Field(_Reply):
+class Field(ReplyForm):
     text: str | None = None
     row: int | None = None
 
 
-class Item(_Reply):
+class Item(ReplyForm):
     row: int | None = None
     description: str | None = None
     quantity: str | None = None
@@ -112,20 +114,20 @@ class Item(_Reply):
     line_total: str | None = None
 
 
-class Change(_Reply):
+class Change(ReplyForm):
     row: int | None = None
     description: str | None = None
     amount: str | None = None
 
 
-class Vat(_Reply):
+class Vat(ReplyForm):
     row: int | None = None
     rate: str | None = None
     taxable_amount: str | None = None
     vat_amount: str | None = None
 
 
-class Extraction(_Reply):
+class Extraction(ReplyForm):
     document_type: Literal["receipt", "other"]
     language: Literal["nl", "fr", "en"] | None = None
     seller: Field | None = None
@@ -151,9 +153,9 @@ SINGLE_FIELDS = (
 )
 
 
-def _parse(text: str) -> Extraction:
+def parse_reply(text: str, form: type[T]) -> T:
     # Some models wrap the JSON in extra text
-    return Extraction.model_validate_json(text[text.find("{"):text.rfind("}") + 1])
+    return form.model_validate_json(text[text.find("{"):text.rfind("}") + 1])
 
 
 def extract_document(pages: list[list[str]], client: LLMClient) -> tuple[Document, list[Reply]]:
@@ -164,12 +166,12 @@ def extract_document(pages: list[list[str]], client: LLMClient) -> tuple[Documen
 
     replies = [client.complete_json(SYSTEM_PROMPT, prompt)]
     try:
-        extraction = _parse(replies[0].text)
+        extraction = parse_reply(replies[0].text, Extraction)
     except ValidationError as error:
         problem = "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in error.errors())
         retry = f"{prompt}\n\nYour last reply did not fit the required form: {problem}"
         replies.append(client.complete_json(SYSTEM_PROMPT, retry))
-        extraction = _parse(replies[1].text)
+        extraction = parse_reply(replies[1].text, Extraction)
     return _to_document(extraction, places), replies
 
 

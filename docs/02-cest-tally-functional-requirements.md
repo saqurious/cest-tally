@@ -62,9 +62,9 @@ Fixed code, never the agent, decides whether a result passes.
 
 | ID | The system must | Priority | Business need |
 | --- | --- | --- | --- |
-| FR-24 | Let the agent choose between re-reading part of the image and asking the model again for one field | Must | BR-11 |
+| FR-24 | Let the agent point at one printed row and choose between reading it again from the photo and asking the model to copy it again | Must | BR-11 |
 | FR-25 | Stop after three attempts, or earlier if repairs cost three times the first extraction | Must | BR-11 |
-| FR-26 | Accept a repaired value only if it can be traced to the document | Must | BR-11 |
+| FR-26 | Accept a repaired value only if it can be traced to the document, and never let the agent pass a check by leaving out a printed value | Must | BR-11 |
 | FR-27 | Record the failed check, action and outcome of each attempt, without document content | Must | BR-11 |
 | FR-28 | Report accuracy, cost and time with and without the agent | Must | BR-11 |
 
@@ -107,7 +107,7 @@ Every document produces the same structure. A field that is not on the document 
 | Item quantity | Number and unit | Supports weights, such as 0.482 kg |
 | Adjustments | List | Discounts are negative; deposits and cash rounding are listed separately |
 | VAT lines | List | Rate, taxable amount and VAT amount, one line per rate |
-| Subtotal, total VAT, total to pay | Number, two decimals | As printed, never calculated by the model. The subtotal excludes VAT, so a printed subtotal that includes VAT is left out |
+| Subtotal, total VAT, total to pay | Number, two decimals | As printed, never calculated by the model. The subtotal excludes VAT, so it is left out when it includes VAT or when the receipt shows no VAT |
 | IBAN | Text without spaces | As printed |
 | Payment reference | Text | As printed |
 | Flags | List | Field name and reason for each failed check |
@@ -122,7 +122,7 @@ These checks are fixed calculations, not model judgements. The pilot runs the se
 | V-2 | Line totals plus adjustments equal the total to pay, VAT included | Receipts |
 | V-3 | Line totals plus adjustments equal the subtotal, VAT excluded | Invoices |
 | V-4 | Taxable amount × rate equals the VAT amount, for each rate | Both |
-| V-5 | Subtotal plus total VAT equals the total to pay | Both |
+| V-5 | Subtotal plus total VAT equals the total to pay. Without a printed total VAT, the subtotal equals the taxable amounts added up | Both |
 | V-6 | The document date is valid and not in the future | Both |
 | V-7 | The due date is not before the document date | Invoices |
 | V-8 | The IBAN passes its standard check-digit test | Both |
@@ -167,7 +167,7 @@ A failure never shows a partial result as if it were complete.
 | Model reply does not match the output structure | Asks the model once more, then reports a failure |
 | API unavailable or too slow | Retries twice, then shows an error and keeps the uploaded file on screen |
 | API key missing or refused | Offers the sample documents and explains how to set the key |
-| Repair agent reaches its limit | Keeps the version with the fewest failed checks and flags what still fails |
+| Repair agent reaches its limit | Keeps the best version so far and flags what still fails |
 
 ## Accuracy scoring
 

@@ -1,9 +1,10 @@
 """Intake -> Read -> Extract -> Normalise -> Validate -> (Repair -> Normalise)* -> Finalise.
 
 A document that cannot be processed goes straight to Finalise with a rejection.
-Repair and Finalise are still stubs.
+After a repair, only a version with fewer problems replaces the one before it.
 """
 import io
+from dataclasses import replace
 from pathlib import Path
 
 import pypdfium2
@@ -17,8 +18,8 @@ from cest_tally.models.extraction import extract_document
 from cest_tally.models.settings import get_settings
 from cest_tally.reading.ocr import read_image
 from cest_tally.reading.pdf import read_text_layer, render_pages
-from cest_tally.reading.rows import rebuild_rows
-from cest_tally.repair.agent import repair
+from cest_tally.reading.rows import group_rows, join_row
+from cest_tally.repair.agent import may_repair, repair, severity
 from cest_tally.rules.normalise import normalise
 from cest_tally.rules.validation import run_checks
 from cest_tally.workflow.state import State
@@ -57,10 +58,13 @@ def read(state: State) -> dict:
             pages = [read_image(Image.open(io.BytesIO(state["file"])))]
         except UnidentifiedImageError:
             return {"rejection": "This image is damaged, so it can't be opened."}
-    rows = [rebuild_rows(words, settings.row_group_factor) for words in pages]
+    rows = [group_rows(words, settings.row_group_factor) for words in pages]
     if not any(rows):
         return {"rejection": "No readable text was found. Try a clearer scan."}
-    return {"pages": rows}
+    return {
+        "pages": [[join_row(row) for row in page] for page in rows],
+        "photo_rows": [page if page and page[0][0].photo else None for page in rows],
+    }
 
 
 def extract(state: State, client: LLMClient) -> dict:
@@ -86,11 +90,17 @@ def normalise_node(state: State) -> dict:
 def validate(state: State) -> dict:
     doc = state["document"]
     doc.checks = run_checks(doc)
-    return {"document": doc, "failed_checks": [c.check_id for c in doc.checks if c.status == "failed"]}
-
-
-def repair_node(state: State) -> dict:
-    return repair(state)
+    changes = {}
+    best = state.get("best_document")
+    if best is None:
+        changes["first_document"] = doc
+    elif severity(doc) < severity(best):
+        attempts = state["attempts"]
+        changes["attempts"] = [*attempts[:-1], replace(attempts[-1], outcome="better")]
+    else:
+        doc = best
+    failed = [c.check_id for c in doc.checks if c.status == "failed"]
+    return changes | {"document": doc, "best_document": doc, "failed_checks": failed}
 
 
 def finalise(state: State) -> dict:
@@ -102,11 +112,7 @@ def unless_rejected(next_step: str):
 
 
 def route_after_validate(state: State) -> str:
-    """Repair only while checks fail and attempts remain; otherwise finish."""
-    s = get_settings()
-    if state.get("failed_checks") and state.get("repair_attempts", 0) < s.repair_max_attempts:
-        return "repair"
-    return "finalise"
+    return "repair" if may_repair(state) else "finalise"
 
 
 def build_graph(client: LLMClient | None = None):
@@ -114,7 +120,7 @@ def build_graph(client: LLMClient | None = None):
     g = StateGraph(State)
     for name, fn in [
         ("intake", intake), ("read", read), ("extract", lambda state: extract(state, client)),
-        ("normalise", normalise_node), ("validate", validate), ("repair", repair_node),
+        ("normalise", normalise_node), ("validate", validate), ("repair", lambda state: repair(state, client)),
         ("finalise", finalise),
     ]:
         g.add_node(name, fn)

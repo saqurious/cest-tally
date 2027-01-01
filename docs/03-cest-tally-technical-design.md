@@ -53,8 +53,8 @@ One shared record travels through the workflow. It exists only in memory and onl
 | Text | Rows, words, positions and reading method for each page |
 | Extraction | Every field, in the structure below |
 | Checks | Result, fields involved and reason for each check |
-| Attempts | Failed check, action, target field and outcome of each repair |
-| Best version | The extraction with the fewest failed checks so far |
+| Attempts | Failed check, action, target, row and outcome of each repair |
+| First and best version | The extraction before any repair, and the best one so far |
 | Usage | Model calls, tokens, cost and time |
 | Status | Processing, needs review, ready to confirm, verified or failed |
 
@@ -68,6 +68,7 @@ Every extracted value keeps its history, so an error can be traced to the step t
 | Converted value | 1234.56 |
 | Location | Page 1, row 14 |
 | Source | Model, repair agent or user |
+| Before | The printed value that a repair replaced |
 | Flag | Blank, or the reason for doubt |
 
 ### Conversion rules
@@ -119,29 +120,30 @@ The instructions tell the model to copy, not calculate, and to leave missing fie
 
 The agent decides what to try. Fixed code carries it out, checks the result and decides when to stop.
 
-**What the agent receives:** the failed checks, the fields involved, the related rows and its earlier attempts.
+**What the agent receives:** the rows of the receipt, the data, the failed checks and its earlier attempts.
 
-**What it returns:** one action, one target field and a short reason.
+**What it returns:** one action, one printed row, what that row holds (a product, an adjustment, a VAT line or a single field) and a short reason.
 
 | Action | When it helps | What the code does |
 | --- | --- | --- |
-| Re-read part of the image | The text looks damaged, such as “1,Z9” | Crops the rows, doubles their size, runs OCR again and extracts the field from the new text |
-| Ask again for one field | The text is clear but the value is missing or wrong | Sends the related rows and asks for that field only |
+| Read the row again | The text looks damaged, such as “1,Z9”. Photos and scans only | Cuts out a strip that follows the bend of the row, doubles its size, runs OCR again and has the row copied from the new text |
+| Ask again | The text is clear but a value is missing or wrong | Sends the rows around it and has that one row copied again |
 
-If a field has no known location, the code uses the matching part of the page: top for header fields, middle for line items and bottom for totals.
+A product that was missed has no field yet, so the agent points at a row. Code then changes the line that belongs to that row, or adds a new one in its printed place.
 
 **Rules enforced by code**
 
 1. Only the two actions above are accepted. Any other reply counts as a failed attempt.
-2. The same action on the same field is not repeated.
-3. A new value must appear in the document text or in the newly read text. Otherwise it is rejected.
-4. The version with the fewest failed checks is kept. If two are equal, the earlier one stays.
-5. The agent stops after three attempts or at the cost limit, whichever comes first.
-6. Values corrected by a user are never sent to the agent.
+2. The same action on the same row is not repeated.
+3. A new value must be printed in the rows that were looked at. Otherwise it is rejected.
+4. A printed value cannot be left out, because that would switch off a check. It can go only if it was used more often than it is printed.
+5. The version with the fewest failed checks is kept. If two are equal, the one with fewer doubtful fields wins, then the one closer to the printed total. If those are equal too, the earlier one stays.
+6. The agent stops after three attempts, at the cost limit or when a model call fails.
+7. Values corrected by a user are never sent to the agent.
 
 **When the document itself is wrong:** a receipt can contain a real printing or calculation error. The agent must not correct it. If the values match the document but the sums do not, the result is flagged for the user.
 
-The cost limit is three times the cost of that document’s first extraction.
+The cost limit is three times the cost of that document’s first extraction. `REPAIR_ENABLED=false` in .env switches the agent off.
 
 ## Interface
 
@@ -156,7 +158,7 @@ The existing Streamlit code provides the layout. Its fixed sample values are rep
 | Document preview | Shows page images for PDFs as well as photos |
 | Fields and line items | Editable. “Recheck” runs the short route |
 | Flags | Amber, with the reason beside the field |
-| Agent changes | Show the old value, the new value and the reason |
+| Agent changes | Show the old value and the new value |
 | Totals | Show printed and calculated totals separately when they differ |
 | Confirm | Marks the result as verified only if no check fails |
 | Download | Exports the full result as JSON or the line items as CSV, with a “needs review” status if it is not verified |
@@ -186,7 +188,7 @@ One command runs a test set through the workflow, scores it and saves a report.
 | Run | Purpose |
 | --- | --- |
 | Three models, agent off, on 10 receipts | Compare models on accuracy and cost |
-| Best model, agent off and on | Measure what the repair agent adds |
+| Best model, agent on | Measure what the repair agent adds. One run scores each receipt before and after repair |
 | Best model, untouched real documents | Final score, run once at the end |
 
 Each run saves its own report, with the start date and time in its name. A run that stops at a usage limit continues in the same report. A report stores scores, mistakes, tokens, time, model, instruction version and date, and counts how many receipts with mistakes were not flagged. Reports on real receipts show the values that were wrong, so they stay in the private folder. The scoring rules are in the functional requirements.
@@ -217,7 +219,7 @@ These tests use saved model replies, so they are fast, free and need no API key.
 - **Conversion:** decimal commas, thousands marks, weights, dates and unreadable values.
 - **Checks:** a passing, failing and skipped case for each of the seven receipt checks.
 - **Row rebuilding:** straight, tilted and two-column examples.
-- **Repair rules:** attempt limit, cost limit, repeated actions and rejected values.
+- **Repair rules:** attempt limit, cost limit, repeated actions, rejected and removed values, and reading a row again.
 - **Scoring:** correct, wrong, missed and invented values.
 - **Whole workflow:** one passing document, one repaired and one that stays flagged.
 

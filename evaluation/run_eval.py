@@ -19,6 +19,7 @@ from pathlib import Path
 from cest_tally.models.extraction import PROMPT_VERSION
 from cest_tally.models.schema import Document
 from cest_tally.models.settings import get_settings
+from cest_tally.repair.agent import REPAIR_VERSION
 from cest_tally.rules.normalise import normalise
 from cest_tally.workflow.graph import build_graph
 from evaluation.scoring import score
@@ -43,23 +44,52 @@ def run_one(graph, path: Path) -> dict:
     expected = normalise(Document.model_validate_json(
         answers_for(path).read_text("utf-8")
     ))
-    actual = result.get("document") or Document()
-    scores = score(expected, actual)
+    first, actual = (result.get(k) or Document() for k in ("first_document", "document"))
+    scores, attempts = score(expected, actual), result.get("attempts", [])
     print(f"{path.stem}  {sum(s.outcome == 'correct' for s in scores)}/{len(scores)} correct"
-          f"  {seconds}s  {result.get('rejection', '')}")
-    replies = result.get("replies", [])
+          f"  {seconds}s  {len(attempts)} repairs  {result.get('rejection', '')}")
+    replies, repairs = result.get("replies", []), result.get("repair_replies", [])
     return {
         "name": path.stem,
         "language": expected.language,
         "quality": "scan" if path.stem.endswith("-scan") else "pdf",
         "rejection": result.get("rejection"),
-        "model_failed": result.get("model_failed", False),
+        "model_failed": result.get("model_failed", False) or result.get("repair_stopped", False),
         "seconds": seconds,
         "input_tokens": sum(r.input_tokens for r in replies),
         "output_tokens": sum(r.output_tokens for r in replies),
         "failed_checks": result.get("failed_checks", []),
         "scores": [asdict(s) for s in scores],
+        "before_repair": {
+            "failed_checks": [c.check_id for c in first.checks if c.status == "failed"],
+            "scores": [asdict(s) for s in score(expected, first)],
+        },
+        "attempts": [asdict(a) for a in attempts],
+        "repair_input_tokens": sum(r.input_tokens for r in repairs),
+        "repair_output_tokens": sum(r.output_tokens for r in repairs),
     }
+
+
+def mistakes(scores: list[dict]) -> Counter:
+    return Counter((s["field"], s["expected"] or s["actual"])
+                   for s in scores if s["outcome"] != "correct")
+
+
+def print_repairs(documents: list[dict]) -> None:
+    """What the repair agent changed, for better and for worse."""
+    tried = [d for d in documents if d["attempts"]]
+    fixed = broken = hidden = 0
+    for document in tried:
+        before = mistakes(document["before_repair"]["scores"])
+        after = mistakes(document["scores"])
+        fixed += (before - after).total()
+        broken += (after - before).total()
+        hidden += bool(after) and not document["failed_checks"]
+    tokens = sum(d["repair_input_tokens"] + d["repair_output_tokens"] for d in tried)
+    print(f"\nRepair agent, on {len(tried)} receipts: {fixed} mistakes fixed, {broken} made, "
+          f"{tokens} tokens. {hidden} receipts still have mistakes but are no longer flagged.")
+    before = accuracy([d["before_repair"] for d in documents])
+    print("Without the agent: " + ", ".join(f"{k} {v}" for k, v in before.items()))
 
 
 def accuracy(documents: list[dict]) -> dict[str, str]:
@@ -81,6 +111,7 @@ def print_summary(documents: list[dict]) -> dict:
     print(f"{'':<6}" + "".join(f"{group:>18}" for group in summary["all"]))
     for name, groups in summary.items():
         print(f"{name:<6}" + "".join(f"{value:>18}" for value in groups.values()))
+    print_repairs(documents)
     wrong = [d for d in documents if any(s["outcome"] != "correct" for s in d["scores"])]
     unflagged = [d["name"] for d in wrong if not d["failed_checks"] and not d["rejection"]]
     print(f"\n{len(wrong)} receipts with mistakes, {len(unflagged)} of them not flagged "
@@ -145,6 +176,7 @@ def main() -> None:
         "model": settings.llm_model,
         "extra_body": settings.llm_extra_body,
         "prompt_version": PROMPT_VERSION,
+        "repair_version": REPAIR_VERSION if settings.repair_enabled else None,
         "receipts": len(all_paths),
         "summary": summary,
         "documents": documents,

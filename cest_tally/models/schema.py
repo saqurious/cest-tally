@@ -26,6 +26,7 @@ class Value(BaseModel, Generic[T]):
     location: Location | None = None
     source: Source = Source.MODEL
     flag: str | None = None
+    before: str | None = None  # what was here before the repair agent changed it
 
 
 Text = Value[str]

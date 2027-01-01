@@ -15,11 +15,13 @@ from cest_tally.rules.normalise import (
     parse_date,
     parse_quantity,
     parse_rate,
+    parse_unit_price,
 )
 from cest_tally.rules.validation import run_checks
 from cest_tally.workflow.graph import build_graph
 
-NEXT_STEP = {"intake": "Reading the text…", "read": "Filling in the fields…"}
+NEXT_STEP = {"intake": "Reading the text…", "read": "Filling in the fields…",
+             "validate": "Looking again at doubtful values…"}
 SAMPLES_DIR = Path(__file__).parent.parent / "samples"
 SAMPLES = sorted(p.stem for p in SAMPLES_DIR.glob("*.json"))
 
@@ -38,7 +40,7 @@ TABLES = {
     "line_items": ("Line items", LineItem, [
         ("Description", "description", str.strip),
         ("Quantity", "quantity", lambda s: parse_quantity(s)[0]),
-        ("Unit price", "unit_price", parse_amount),
+        ("Unit price", "unit_price", parse_unit_price),
         ("Line total", "line_total", parse_amount),
     ]),
     "adjustments": ("Discounts, deposits and rounding", Adjustment, [

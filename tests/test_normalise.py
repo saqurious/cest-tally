@@ -73,6 +73,18 @@ def test_discount_of_zero_is_dropped():
     assert [a.amount.printed for a in normalise(doc).adjustments] == ["-0,50"]
 
 
+@pytest.mark.parametrize("subtotal, vat, expected", [
+    ("28,85", None, None),
+    ("33,12", "1,80", None),
+    ("31,32", "1,80", "31,32"),
+])
+def test_subtotal_that_includes_vat_is_dropped(subtotal, vat, expected):
+    doc = Document(
+        subtotal=Amount(printed=subtotal), total_vat=Amount(printed=vat), total=Amount(printed="33,12")
+    )
+    assert normalise(doc).subtotal.printed == expected
+
+
 def test_normalise_flags_unreadable_and_keeps_user_values():
     doc = Document(
         total=Amount(printed="1,Z9"),

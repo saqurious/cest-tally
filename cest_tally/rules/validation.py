@@ -77,6 +77,11 @@ def check_vat_lines(doc: Document) -> CheckResult:
 
 def check_subtotal(doc: Document) -> CheckResult:
     subtotal, vat, total = doc.subtotal.value, doc.total_vat.value, doc.total.value
+    taxable = [v.taxable_amount.value for v in doc.vat_lines]
+    if vat is None and subtotal is not None and taxable and None not in taxable:
+        added = sum(taxable)
+        reasons = [f"The VAT lines add up to {added}, not {subtotal}"]
+        return _result("V-5", True, ["subtotal"], reasons if _differs(added, subtotal) else [])
     if None in (subtotal, vat, total):
         return _result("V-5", False, [], [])
     reasons = []

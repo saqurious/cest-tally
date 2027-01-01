@@ -3,6 +3,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from cest_tally.models.schema import Source
+
 
 @pytest.fixture
 def app():
@@ -55,3 +57,13 @@ def test_accuracy_page_opens(app):
     app.run()
     app.switch_page("accuracy.py").run()
     assert app.title[0].value == "Accuracy report"
+
+
+def test_changes_by_the_repair_agent_are_shown(app):
+    app.run()
+    app.selectbox(key="sample").set_value("buurtwinkel").run()
+    amount = app.session_state.doc.line_items[0].line_total
+    amount.before, amount.source = "2,85", Source.REPAIR
+    app.run()
+    shown = " ".join(c.value for c in app.caption).replace("\\", "")
+    assert "Row 1, line total: was 2,85, now 2,58 by the repair agent" in shown

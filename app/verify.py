@@ -7,6 +7,7 @@ import pypdfium2
 import state
 import streamlit as st
 
+from cest_tally.models.schema import Source
 from cest_tally.reading.pdf import render_pages
 from cest_tally.rules.validation import calculated_total
 
@@ -18,6 +19,12 @@ def plain(text: str) -> str:
 
 def warn(reason: str) -> None:
     st.markdown(f":orange[⚠ {plain(reason)}]")
+
+
+def show_repair(field, place: str = "") -> None:
+    if field.source == Source.REPAIR:
+        change = f"was {field.before}, now {field.printed or 'empty'}" if field.before else "added"
+        st.caption(plain(f"↻ {place}{change} by the repair agent"))
 
 
 doc = st.session_state.doc
@@ -102,6 +109,7 @@ with right_col:
                     texts[name] = st.text_input(
                         label, state.display(field), key=f"{name}_{version}"
                     )
+                    show_repair(field)
                     if field.flag:
                         warn(field.flag)
                     for check in failed:
@@ -129,6 +137,7 @@ with right_col:
                     warn(check.reason)
             for number, row in enumerate(getattr(doc, name), 1):
                 for label, field, _ in columns:
+                    show_repair(getattr(row, field), f"Row {number}, {label.lower()}: ")
                     if getattr(row, field).flag:
                         warn(f"Row {number}, {label.lower()}: could not be read")
 
