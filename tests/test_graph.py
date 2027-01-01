@@ -117,7 +117,8 @@ def test_files_that_cannot_be_read_never_reach_the_model(name, file, reason):
     assert reason in run(FakeModel(), name, file)["rejection"]
 
 
-def test_result_is_kept_when_the_model_fails_during_repair():
+def test_result_is_kept_when_the_model_fails_during_repair(monkeypatch):
+    monkeypatch.setenv("REPAIR_ENABLED", "true")
     result = run(FakeModel('{"document_type": "receipt"}'))
     assert result["failed_checks"] == ["V-9"]
     assert [a.outcome for a in result["attempts"]] == ["model call failed"]

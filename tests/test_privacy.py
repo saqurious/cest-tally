@@ -103,7 +103,8 @@ def receipt_reply(**fields):
     return json.dumps({"document_type": "receipt"} | fields)
 
 
-def test_model_never_sees_the_iban_but_the_result_holds_it():
+def test_model_never_sees_the_iban_but_the_result_holds_it(monkeypatch):
+    monkeypatch.setenv("REPAIR_ENABLED", "true")
     model = FakeModel(receipt_reply(iban={"text": "[IBAN1]", "row": 1}))
     result = build_graph(model).invoke({"file": (SAMPLES / "nl-03.pdf").read_bytes(), "file_name": "a.pdf"})
     assert result["document"].iban.value == IBAN.replace(" ", "")

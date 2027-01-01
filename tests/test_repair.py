@@ -1,6 +1,8 @@
 import io
 import json
 
+import pytest
+
 from cest_tally.models.connector import Reply
 from cest_tally.models.schema import Source
 from cest_tally.reading.pdf import render_pages
@@ -14,6 +16,11 @@ from tests.test_graph import SAMPLES, FakeModel, as_reply
 # 8: " 1 Afwasmiddel 500ml  1,99", 9: "Tomaten", 10: "0,614 kg x 2,89  1,77"
 FILE = (SAMPLES / "nl-01.pdf").read_bytes()
 SPAGHETTI = {"description": "Spaghetti 500g", "quantity": "6", "unit_price": None, "line_total": "7,14"}
+
+
+@pytest.fixture(autouse=True)
+def agent_on(monkeypatch):
+    monkeypatch.setenv("REPAIR_ENABLED", "true")
 
 
 def first_reply(change) -> str:
@@ -114,8 +121,8 @@ def test_stops_at_the_cost_limit():
     assert len(run(model=model)["attempts"]) == 1
 
 
-def test_can_be_switched_off(monkeypatch):
-    monkeypatch.setenv("REPAIR_ENABLED", "false")
+def test_is_off_by_default(monkeypatch):
+    monkeypatch.delenv("REPAIR_ENABLED")
     result = run(first_reply(set_item(1, line_total="1,14")), choose(7), json.dumps(SPAGHETTI))
     assert "attempts" not in result
 

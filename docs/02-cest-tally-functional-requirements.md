@@ -22,7 +22,7 @@ flowchart TD
     I --> G
 ```
 
-Every document follows the same fixed path until a check fails. The repair agent (FR-14) then chooses what to try next, and the checks run again after each attempt. The agent can be switched off for comparison tests, and a failed check then goes straight to flagging.
+Every document follows the same fixed path until a check fails. The repair agent (FR-14) then chooses what to try next, and the checks run again after each attempt. The agent is off by default since the final score, and a failed check then goes straight to flagging. A setting switches it on.
 
 ## Functional requirements
 
@@ -145,7 +145,7 @@ The interface has three pages and is in English for the pilot.
 - See the document on the left and its data on the right.
 - See how many checks passed, with failed fields in amber and a short reason beside each.
 - See the printed total and the calculated total separately when they differ.
-- See which values the repair agent changed.
+- See which values the repair agent changed, when it is on.
 - Correct fields and line items, which reruns the checks.
 - Confirm the result and download it.
 

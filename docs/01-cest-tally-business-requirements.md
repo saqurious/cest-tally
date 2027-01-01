@@ -44,7 +44,7 @@ Version 1 reads one document at a time on the user’s own computer.
 | BR-8 | Run with one Docker command | Must | A fresh copy of the repo starts on another machine |
 | BR-9 | Show saved sample results without an API key | Must | Samples open with no key set |
 | BR-10 | Document setup, known limits and data handling | Must | The user guide covers all three |
-| BR-11 | Use a repair agent to fix results that fail a check | Must | Accuracy and cost are reported with and without the agent |
+| BR-11 | Use a repair agent to fix results that fail a check | Must | Accuracy and cost are reported with and without the agent. After the final score it is off by default |
 | BR-12 | Build and test automatically on every push | Should | Every release has a passing check |
 
 ## Data to extract
@@ -74,7 +74,7 @@ Half of the real set is used for improvements. The other half stays untouched un
 
 The synthetic set has 10 documents per language, and accuracy is reported for Dutch, French and English separately.
 
-The targets below are proposals, to be confirmed after the final score.
+The targets for the pilot:
 
 | Measure | Clean PDFs | Scans and photos |
 | --- | --- | --- |
@@ -82,6 +82,23 @@ The targets below are proposals, to be confirmed after the final score.
 | Totals and VAT correct | 95% | 85% |
 | Line items fully correct | 90% | 70% |
 | Results in a valid structure | 100% | 100% |
+
+**Final score, 1 January 2027** (gpt-4.1-mini, seven receipts kept apart for this one run)
+
+| Measure | PDFs (3) | Target | Scans and photos (4) | Target |
+| --- | --- | --- | --- | --- |
+| Header fields correct | 92% | 95%, missed | 81% | 85%, missed |
+| Totals and VAT correct | 80% | 95%, missed | 82% | 85%, missed |
+| Line items fully correct | 96% | 90%, met | 80% | 70%, met |
+| Results in a valid structure | 100% | 100%, met | 100% | 100%, met |
+
+- **Overall:** 140 of 159 values, or 88.1%. One scan had been used earlier to build the page flattening. Without it, the score is 118 of 132, or 89.4%.
+- **Most important values:** the total to pay and the shop name were right on all seven receipts. The date was right on six, and the seventh was flagged.
+- **Why targets were missed:** 11 of the 19 mistakes were values that are not on the receipt, such as a subtotal, a total VAT or a receipt number. The groups are small, so one mistake moves a percentage by several points.
+- **Not flagged:** three of the seven receipts had a mistake that no check noticed.
+- **Repair agent:** it fixed nothing and made one mistake. It raised the cost per 1,000 receipts from about $2.10 to $3.11, so it is off by default.
+
+The app was not changed to improve this score.
 
 **First results, 31 December 2026** (gpt-4.1-mini, without the repair agent)
 

@@ -40,8 +40,8 @@ To stop the app, press `Ctrl+C` in PowerShell. Use one way at a time, because bo
 ## Read a receipt
 
 1. **Upload** a PDF, JPG or PNG under "Upload a till receipt" on the left. The limits are 10 MB and 5 pages, one receipt at a time. To try the app first, pick a receipt under "Or open a sample".
-2. **Wait** while the steps are shown. In our tests a PDF took about 5 to 20 seconds, and a photo 20 to 60 seconds.
-3. **Compare** the data on the right with the receipt on the left. Orange warnings (⚠) show what to look at first. A ↻ shows a value that the app read a second time and changed.
+2. **Wait** while the steps are shown. In our tests a PDF took about 5 to 20 seconds, and a photo 10 to 60 seconds.
+3. **Compare** the data on the right with the receipt on the left. Orange warnings (⚠) show what to look at first.
 4. **Correct** what is wrong. Click a cell to change it, empty it if the value is not on the receipt, or add a missing line at the bottom of the table.
 5. **Press Recheck** to run the checks again with your corrections.
 6. **Press Confirm** when everything is right. The button works only when no check fails and no value is marked as unreadable.
@@ -96,6 +96,7 @@ Before the text is sent, the app hides emails, phone numbers, card and loyalty n
 - Only till receipts. Invoices, handwritten documents and other languages are not supported.
 - Small, creased, faded or cut-off photos give more mistakes than PDFs.
 - A quantity can come out empty, without a warning, when it is misread.
+- A subtotal, total VAT or receipt number can be filled in that is not on the receipt. The checks do not always notice this.
 - A receipt number printed under a column heading, as on Carrefour receipts, can be missed.
 - A discount that is mentioned twice on the receipt can be listed twice.
 - The same receipt can give slightly different results when you read it again.

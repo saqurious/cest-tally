@@ -144,7 +144,7 @@ A product that was missed has no field yet, so the agent points at a row. Code t
 
 **When the document itself is wrong:** a receipt can contain a real printing or calculation error. The agent must not correct it. If the values match the document but the sums do not, the result is flagged for the user.
 
-The cost limit is three times the cost of that document’s first extraction. `REPAIR_ENABLED=false` in .env switches the agent off.
+The cost limit is three times the cost of that document’s first extraction. The agent is off by default. `REPAIR_ENABLED=true` in .env switches it on.
 
 ## Interface
 
@@ -259,7 +259,7 @@ One image holds the app and RapidOCR with its built-in models, so nothing is dow
 | Setting | Where it is kept |
 | --- | --- |
 | API key, address and model name | .env file or the Connection page, never in code, image or Git |
-| Agent on or off | Settings file |
+| Agent on or off | .env file, off by default |
 | Limits for files, attempts, cost and time | Settings file |
 | Model prices | Settings file, with the date checked |
 

@@ -95,14 +95,18 @@ Related documents:
 | D-48 | gpt-4.1-mini is the default model for the pilot. | First chosen because it answers without thinking first. Confirmed on 1 January by the comparison in D-54. |
 | D-49 | Work is tracked as GitHub issues on a project board. Issue titles and commit messages have the form `type: verb ...`, with the type feat, fix, test, docs or build. | An issue and its commit read the same. This document keeps the reasons, the issues keep the work. |
 | D-50 | Fixed rules on the user's computer hide emails, phone numbers, card and loyalty numbers, labelled names and postal addresses before text goes to the model. Long numbers without a label are hidden too. The app shows a short count, and a setting in `.env` can switch the protection off. Was P-24. | Uploaded receipts otherwise go to the model provider with these details in them. Rules reduce personal data but cannot promise to remove all of it. |
-| D-51 | The repair agent stays on for the pilot. It had to fix more values than it breaks and hide no mistakes. Was P-18. | On 8 real and 30 synthetic receipts it fixed three mistakes, made none and hid none. |
+| D-51 | Replaced by D-55. The repair agent stays on for the pilot. It had to fix more values than it breaks and hide no mistakes. Was P-18. | On 8 real and 30 synthetic receipts it fixed three mistakes, made none and hid none. |
 | D-52 | A dash in place of a quantity counts as empty and does not block confirmation. | The line total was right, but the receipt could not be confirmed. |
 | D-53 | A third page, Connection, lets the user enter the address, model name and API key and test them. They stay in memory for the session. This changes D-14, D-17 and D-37. | Pilot users do not need to edit a file. Saving the key to disk from the app was rejected, because the app should not be able to change its own settings file. |
 | D-54 | gpt-4.1-mini was compared with Qwen3-Next 80B and Mistral Small 3.2, and stays the default. | On real receipts it scored 92.3%, against 84.3% and 82.1%, and left mistakes unflagged on 1 of 8 receipts, against 5 of 8. Qwen was better on synthetic receipts (99.4% against 96.4%) and is the first to try again after the pilot. Qwen3.8-27B and gpt-4.1-nano were dropped: the first thinks before it answers and used up the daily limit, and the provider does not offer the second. |
+| D-55 | The repair agent is off by default and stays available as a setting. Replaces D-51. | On the seven receipts of the final score it fixed nothing, made one mistake and raised the cost by about half. Over all 45 files it fixed three mistakes and made one. |
+| D-56 | The app is not adjusted to the receipts of the final score. Problems found there wait until after the pilot. | The score only means something if the app has not been fitted to it. |
 
-## Proposed
+### Confirmed proposals
 
-| ID | Proposal | Reason |
+These started as proposals and were confirmed on 1 January 2027. They keep their numbers, because issues and commits refer to them.
+
+| ID | Decision | Reason |
 |---|---|---|
 | P-02 | All model calls go through one connector. | The provider can change without changing the workflow. |
 | P-03 | The reading method is chosen for each page, not for each file. | One PDF can mix text pages and scans. |
@@ -120,11 +124,14 @@ Related documents:
 | P-16 | If two versions fail the same number of checks, the one with fewer doubtful fields wins, then the one closer to the printed total. This refines D-33. | Keeps a repair that helps but does not solve everything. |
 | P-17 | One test run scores every receipt before and after repair. | Costs fewer tokens than two runs, and both scores start from the same model reply. |
 | P-19 | A receipt that shows no VAT has no subtotal. This refines D-41. | The model sometimes made one up, and no check could catch it. |
-| P-20 | The line items table and the CSV show a calculated unit price (line total ÷ quantity) when none is printed, kept apart from the printed one. To be discussed again: a separate column, or one column with calculated values marked. | Helps compare prices. Filling the printed field instead would make check V-1 always pass. |
 | P-21 | Cost is shown at a published list price, in US dollars. | The provider's own price per token is not known. |
 | P-22 | Models are compared only on receipts that all of them have read, with the same instructions and without repairs. | Anything else would not be a fair comparison. |
 | P-23 | The three Dutch receipts are used only for the final score. | They are the only real Dutch receipts, and the app has not been adjusted to them. |
 | P-25 | The agent chooses the row, and code chooses how to look at it: enlarge a photo first, then ask the model to copy it again. This refines D-19, D-32 and P-14. | In two test runs the model often asked again about damaged text, where only enlarging could help. |
+
+## Proposed
+
+Nothing is waiting for a decision.
 
 ## Left for later versions
 
@@ -135,6 +142,8 @@ Related documents:
 - "Chat with your receipts"
 - Second OCR engine, chosen in the settings or used as a repair action
 - Stronger model as a repair action
+- Fewer invented values, such as a subtotal or receipt number that is not printed. This comes first
+- A calculated unit price, shown apart from the printed one (P-20)
 - Qwen3-Next with its own instructions
 - Hosted version and user accounts
 
@@ -164,5 +173,5 @@ Related documents:
 | Single retry with a stronger model | Repair agent |
 | PaddleOCR, with Tesseract as fallback | RapidOCR with PaddleOCR's models |
 | Qwen as the proposed default model | gpt-4.1-mini |
-| Repair agent as optional | Repair agent as a "Must" |
+| Repair agent as optional | Repair agent as a "Must", then off by default after the final score |
 | Five-page interface in the mockup | Two pages for the pilot, later three |
