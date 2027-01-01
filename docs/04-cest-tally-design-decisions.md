@@ -111,7 +111,7 @@ Related documents:
 | P-12 | The seller is the shop name, not the company behind it, when both are printed. | It is the name users recognise. |
 | P-13 | Code joins a row such as "1 Kg x 2.20" with the product above it. | The model sometimes returns it as a separate product. |
 | P-14 | The repair agent points at a printed row, not at a field. This refines D-19 and D-32. | A product that was missed has no field to point at. |
-| P-15 | The agent cannot leave out a printed value. | Removing a value can make a check pass without fixing anything. |
+| P-15 | If the agent leaves out a printed value, the old value stays and the rest of its answer is used. | Removing a value can make a check pass without fixing anything. Refusing the whole answer, as in the first version, also threw away good corrections. |
 | P-16 | If two versions fail the same number of checks, the one with fewer doubtful fields wins, then the one closer to the printed total. This refines D-33. | Keeps a repair that helps but does not solve everything. |
 | P-17 | One test run scores every receipt before and after repair. | Costs fewer tokens than two runs, and both scores start from the same model reply. |
 | P-18 | The agent is used in the pilot only if it fixes more values than it breaks and hides no mistakes. Otherwise it is switched off. | The comparison decides, not the plan. |

@@ -134,9 +134,9 @@ A product that was missed has no field yet, so the agent points at a row. Code t
 **Rules enforced by code**
 
 1. Only the two actions above are accepted. Any other reply counts as a failed attempt.
-2. The same action on the same row is not repeated.
+2. The same action on the same row is not repeated. If the agent asks for it again, code tries the other action on that row.
 3. A new value must be printed in the rows that were looked at. Otherwise it is rejected.
-4. A printed value cannot be left out, because that would switch off a check. It can go only if it was used more often than it is printed.
+4. If an answer leaves out a printed value, the old value stays, because removing it would switch off a check. It goes only if it was used more often than it is printed.
 5. The version with the fewest failed checks is kept. If two are equal, the one with fewer doubtful fields wins, then the one closer to the printed total. If those are equal too, the earlier one stays.
 6. The agent stops after three attempts, at the cost limit or when a model call fails.
 7. Values corrected by a user are never sent to the agent.
@@ -228,7 +228,7 @@ These tests use saved model replies, so they are fast, free and need no API key.
 - **Conversion:** decimal commas, thousands marks, weights, dates and unreadable values.
 - **Checks:** a passing, failing and skipped case for each of the seven receipt checks.
 - **Row rebuilding:** straight, tilted and two-column examples.
-- **Repair rules:** attempt limit, cost limit, repeated actions, rejected and removed values, and reading a row again.
+- **Repair rules:** attempt limit, cost limit, repeated actions, rejected values, values that were left out, and reading a row again.
 - **Scoring:** correct, wrong, missed and invented values.
 - **Whole workflow:** one passing document, one repaired and one that stays flagged.
 

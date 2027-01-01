@@ -39,7 +39,7 @@ from cest_tally.reading.ocr import reread_row
 from cest_tally.reading.pdf import render_pages
 from cest_tally.rules.validation import calculated_total
 
-REPAIR_VERSION = "1"
+REPAIR_VERSION = "2"
 
 # Target: the list in the document, its row type, the form of the reply, and what a new one needs
 LINES = {
@@ -146,9 +146,12 @@ def repair(state: dict, client: LLMClient) -> dict:
     started = time.perf_counter()
     try:
         choice = _choose(state, client, replies)
+        tried = {a.action for a in attempts if (a.target, a.row) == (choice.target, choice.row)}
+        if choice.action in tried:
+            # The same look gives the same answer, so look at the row in the other way
+            choice.action = "ask_again" if choice.action == "reread" else "reread"
         attempt.action, attempt.target, attempt.row = choice.action, choice.target, choice.row
-        if any((a.action, a.target, a.row) == (choice.action, choice.target, choice.row)
-               for a in attempts):
+        if choice.action in tried:
             raise Rejected("repeated")
         rows, center = _look(state, choice)
         changes["document"] = _copy(state["document"], choice, rows, center, state, client, replies)
@@ -249,7 +252,7 @@ def _copy(doc: Document, choice: Choice, rows: list[str], center: int, state: di
     doc = doc.model_copy(deep=True)
     place = _place(state, choice.row)
     if choice.target in LINES:
-        _change_line(doc, choice, answer, rows[center:center + 2], place, state)
+        _change_line(doc, choice, answer, place, state)
     elif answer["text"]:
         _change(getattr(doc, choice.target), answer["text"], place)
     else:
@@ -270,7 +273,7 @@ def _change(field: Value, printed: str | None, place: Location) -> None:
         field.location, field.source = place, Source.REPAIR
 
 
-def _change_line(doc: Document, choice: Choice, answer: dict, rows: list[str], place: Location,
+def _change_line(doc: Document, choice: Choice, answer: dict, place: Location,
                  state: dict) -> None:
     name, line_type, _, needed = LINES[choice.target]
     lines = getattr(doc, name)
@@ -286,7 +289,7 @@ def _change_line(doc: Document, choice: Choice, answer: dict, rows: list[str], p
         position = sum(number is not None and number < choice.row for number in numbers)
         lines.insert(position, line)
     else:
-        _forbid_loss(line, answer, rows)
+        _keep_printed(line, answer, state["pages"][place.page - 1][place.row - 1:place.row + 1])
     for field, value in _values(line).items():
         _change(value, answer[field], place)
 
@@ -305,16 +308,16 @@ def _existing(lines: list, numbers: list[int | None], row: int, answer: dict):
     return next((line for line, number in zip(lines, numbers, strict=True) if number == row), None)
 
 
-def _forbid_loss(line, answer: dict, rows: list[str]) -> None:
-    """A value may not simply be left out, because that would switch off a check.
+def _keep_printed(line, answer: dict, rows: list[str]) -> None:
+    """Keep the old value where the answer leaves one out, so that no check is switched off.
 
-    It may go when it was used more often than it is printed, such as one amount that stood as
-    both the unit price and the line total.
+    It goes only when it was used more often than it is printed, such as one amount that stood
+    as both the unit price and the line total.
     """
     if len(rows) == 2 and not QUANTITY_ROW.match(rows[1].strip()):
         rows = rows[:1]
     for field, value in _values(line).items():
         if value.printed and not answer[field]:
-            kept = sum(new == value.printed for new in answer.values())
-            if _count(value.printed, rows) > kept or field in ("description", "line_total"):
-                raise Rejected("would remove a value")
+            used = sum(new == value.printed for new in answer.values())
+            if _count(value.printed, rows) > used or field in ("description", "line_total"):
+                answer[field] = value.printed

@@ -69,11 +69,18 @@ def test_value_that_is_not_printed_is_rejected():
     assert "V-2" in result["failed_checks"]
 
 
-def test_printed_value_cannot_be_removed_to_switch_off_a_check():
+def test_printed_value_that_the_answer_leaves_out_is_kept():
     tomatoes = {"description": "Tomaten", "quantity": "0,614 kg", "unit_price": None, "line_total": "1,77"}
     result = run(first_reply(set_item(3, quantity="0,641 kg")), choose(9), json.dumps(tomatoes))
-    assert outcomes(result)[0] == "would remove a value"
-    assert result["failed_checks"] == ["V-1"]
+    assert outcomes(result) == ["better"]
+    assert result["document"].line_items[3].unit_price.printed == "2,89"
+    assert mistakes(result["document"]) == []
+
+
+def test_leaving_out_a_value_does_not_switch_off_a_check():
+    tomatoes = {"description": "Tomaten", "quantity": None, "unit_price": None, "line_total": "1,77"}
+    result = run(first_reply(set_item(3, unit_price="2,98")), choose(9), json.dumps(tomatoes))
+    assert result["document"].line_items[3].quantity.printed == "0,614 kg"
 
 
 def test_amount_used_twice_but_printed_once_can_be_removed():
@@ -93,7 +100,7 @@ def test_stops_after_three_attempts_and_does_not_repeat():
     wrong = json.dumps(SPAGHETTI | {"line_total": "7,15"})
     result = run(first_reply(set_item(1, line_total="1,14")),
                  choose(7), wrong, choose(7), choose(99), choose(8))
-    assert outcomes(result) == ["not on the document", "repeated", "no such row"]
+    assert outcomes(result) == ["not on the document", "not a photo", "no such row"]
 
 
 def test_stops_at_the_cost_limit():
